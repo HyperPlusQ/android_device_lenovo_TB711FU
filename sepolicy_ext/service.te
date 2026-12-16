@@ -1,0 +1,6 @@
+# Rear RGB LED bridge service (system_server -> stock vendor.lenovo.hardware.led.ILed).
+# Lives in SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS so it is compiled into
+# /system_ext/etc/selinux/system_ext_sepolicy.cil + system_ext_service_contexts
+# (the stock /vendor policy only grants service_manager find to system_server, so the
+# bridge itself needs no vendor policy change; see audit-led.md section 5).
+type led_effect_service, system_api_service, system_server_service, service_manager_type;

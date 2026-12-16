@@ -1,0 +1,6 @@
+# product.prop for TB711FU
+ro.product.model=Legion Y900 11
+ro.product.brand=Lenovo
+ro.sf.lcd_density=400
+dalvik.vm.heapgrowthlimit=384m
+# TODO: confirm heap sizes for 8/12GB variants

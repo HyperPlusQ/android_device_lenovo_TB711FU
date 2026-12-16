@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 杜比音效设置页字符串（简体中文）。页面使用 SettingsLib 原生 Expressive 偏好控件渲染。 -->
+<resources>
+    <string name="app_name">杜比音效</string>
+    <string name="page_title">杜比音效</string>
+
+    <!-- 总开关卡片 -->
+    <string name="master_title">启用杜比音效</string>
+    <string name="master_summary_on">已开启 · %1$s</string>
+    <string name="master_summary_off">已关闭</string>
+    <string name="master_summary_unavailable">不可用</string>
+
+    <!-- 场景模式 -->
+    <string name="section_modes">场景模式</string>
+    <string name="mode_dynamic_title">动态</string>
+    <string name="mode_dynamic_summary">自动适配内容，均衡增强</string>
+    <string name="mode_movie_title">电影</string>
+    <string name="mode_movie_summary">突出环绕感与对白</string>
+    <string name="mode_music_title">音乐</string>
+    <string name="mode_music_summary">增强低频与解析力</string>
+    <string name="mode_game_title">游戏</string>
+    <string name="mode_game_summary">强化定位感与冲击力，启用游戏专属调音</string>
+    <string name="mode_custom_title">自定义</string>
+    <string name="mode_custom_summary">手动调节均衡与增强项</string>
+
+    <!-- 输出设备（自定义）：分组说明 + 扬声器/耳机编辑组 -->
+    <string name="cat_output_title">输出设备</string>
+    <string name="cat_output_summary">均衡器由扬声器和耳机共用；智能均衡、音效强度和对白增强按输出设备分别保存</string>
+    <string name="out_speaker_title">扬声器</string>
+    <string name="out_speaker_summary">内置扬声器</string>
+    <string name="out_speaker_summary_current">内置扬声器 · 当前输出</string>
+    <string name="out_headphone_title">耳机</string>
+    <string name="out_headphone_summary">耳机、蓝牙、USB 与 HDMI 输出</string>
+    <string name="out_headphone_summary_current">耳机、蓝牙、USB 与 HDMI 输出 · 当前输出</string>
+
+    <!-- 均衡器（自定义，扬声器与耳机共享） -->
+    <string name="cat_eq_title">均衡器</string>
+    <string name="cat_eq_summary">5 段 · ±6 dB · 扬声器与耳机共享</string>
+    <string name="eq_band_0">低频 (60 Hz)</string>
+    <string name="eq_band_1">中低 (250 Hz)</string>
+    <string name="eq_band_2">中频 (1 kHz)</string>
+    <string name="eq_band_3">中高 (4 kHz)</string>
+    <string name="eq_band_4">高频 (12 kHz)</string>
+
+    <!-- 智能均衡（自定义，按输出设备分别保存） -->
+    <string name="cat_ieq_title">智能均衡</string>
+    <string name="ieq_0">无</string>
+    <string name="ieq_1">明亮</string>
+    <string name="ieq_2">均衡</string>
+    <string name="ieq_3">温和</string>
+
+    <!-- 音效增强（自定义，按输出设备分别保存） -->
+    <string name="cat_effects_title">音效增强</string>
+    <string name="strength_title">音效强度</string>
+    <string name="de_title">对白增强</string>
+    <string name="de_off">关闭</string>
+    <string name="reset_title">恢复默认</string>
+    <string name="reset_summary">还原扬声器与耳机的全部自定义设置</string>
+
+    <!-- 数值格式 -->
+    <string name="value_percent">%1$d%%</string>
+    <string name="value_db">%1$d dB</string>
+    <string name="value_db_plus">+%1$d dB</string>
+</resources>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 杜比音效设置页字符串（英文）。页面使用 SettingsLib 原生 Expressive 偏好控件渲染。 -->
+<resources>
+    <string name="app_name">Dolby Atmos</string>
+    <string name="page_title">Dolby Atmos</string>
+
+    <!-- 总开关卡片 -->
+    <string name="master_title">Enable Dolby Atmos</string>
+    <string name="master_summary_on">On · %1$s</string>
+    <string name="master_summary_off">Off</string>
+    <string name="master_summary_unavailable">Unavailable</string>
+
+    <!-- 场景模式 -->
+    <string name="section_modes">Scene modes</string>
+    <string name="mode_dynamic_title">Dynamic</string>
+    <string name="mode_dynamic_summary">Adapts to content with balanced enhancement</string>
+    <string name="mode_movie_title">Movie</string>
+    <string name="mode_movie_summary">Boosts surround feel and dialogue</string>
+    <string name="mode_music_title">Music</string>
+    <string name="mode_music_summary">Enhances bass and detail</string>
+    <string name="mode_game_title">Game</string>
+    <string name="mode_game_summary">Sharpens positioning and punch with game tuning</string>
+    <string name="mode_custom_title">Custom</string>
+    <string name="mode_custom_summary">Adjust EQ and enhancements manually</string>
+
+    <!-- 输出设备（自定义）：分组说明 + 扬声器/耳机编辑组 -->
+    <string name="cat_output_title">Output device</string>
+    <string name="cat_output_summary">Equalizer is shared by speaker and headphones; Intelligent EQ, effect strength and dialogue enhancement are saved per output device</string>
+    <string name="out_speaker_title">Speaker</string>
+    <string name="out_speaker_summary">Built-in speaker</string>
+    <string name="out_speaker_summary_current">Built-in speaker · Current output</string>
+    <string name="out_headphone_title">Headphones</string>
+    <string name="out_headphone_summary">Headphones, Bluetooth, USB and HDMI output</string>
+    <string name="out_headphone_summary_current">Headphones, Bluetooth, USB and HDMI output · Current output</string>
+
+    <!-- 均衡器（自定义，扬声器与耳机共享） -->
+    <string name="cat_eq_title">Equalizer</string>
+    <string name="cat_eq_summary">5 bands · ±6 dB · shared by speaker and headphones</string>
+    <string name="eq_band_0">Bass (60 Hz)</string>
+    <string name="eq_band_1">Low-mid (250 Hz)</string>
+    <string name="eq_band_2">Mid (1 kHz)</string>
+    <string name="eq_band_3">High-mid (4 kHz)</string>
+    <string name="eq_band_4">Treble (12 kHz)</string>
+
+    <!-- 智能均衡（自定义，按输出设备分别保存） -->
+    <string name="cat_ieq_title">Intelligent EQ</string>
+    <string name="ieq_0">None</string>
+    <string name="ieq_1">Bright</string>
+    <string name="ieq_2">Balanced</string>
+    <string name="ieq_3">Warm</string>
+
+    <!-- 音效增强（自定义，按输出设备分别保存） -->
+    <string name="cat_effects_title">Enhancement</string>
+    <string name="strength_title">Effect strength</string>
+    <string name="de_title">Dialogue enhancement</string>
+    <string name="de_off">Off</string>
+    <string name="reset_title">Reset to defaults</string>
+    <string name="reset_summary">Restore all custom settings for speaker and headphones</string>
+
+    <!-- 数值格式 -->
+    <string name="value_percent">%1$d%%</string>
+    <string name="value_db">%1$d dB</string>
+    <string name="value_db_plus">+%1$d dB</string>
+</resources>

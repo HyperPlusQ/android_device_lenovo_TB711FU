@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    LED 灯效控制（com.lenovo.ledcontrol）—— system_ext 特权应用。
+
+    设置页（v5 起）：CollapsingToolbarBaseActivity + SettingsBasePreferenceFragment，主题沿用
+    SettingsLib 的 Theme.SubSettingsBase.Expressive（与系统设置/DolbySettings 完全一致），
+    控件全部为 SettingsLib Expressive 原生偏好（MainSwitchPreference / SwitchPreferenceCompat /
+    PreferenceCategory / Preference）。
+
+    常驻方式（v2.1 起不再使用前台服务、不显示常驻通知）：
+      * android:persistent="true"：系统应用，由 ActivityManagerService 在开机/异常退出后拉起进程；
+      * 进程启动后 LedApplication.onCreate() 在总开关开启时 startService(LedEffectService)；
+      * BOOT_COMPLETED / MY_PACKAGE_REPLACED 接收器作为兜底再次拉起服务；
+      * LedEffectService 为普通 started Service（START_STICKY），无通知、非前台服务。
+    入口：仅由系统设置（SystemDashboardFragment 的「LED 灯效」项）显式启动，不导出 LAUNCHER 入口。
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.lenovo.ledcontrol"
+    android:versionCode="5"
+    android:versionName="2.2">
+
+    <uses-sdk
+        android:minSdkVersion="37"
+        android:targetSdkVersion="37" />
+
+    <!-- 驱动后置 RGB 灯带：android.os.LedEffectManager（signature|privileged） -->
+    <uses-permission android:name="android.permission.CONTROL_LED_EFFECT" />
+    <!-- 应用状态触发器：读取前台任务（getTasks(1) / TaskStackListener） -->
+    <uses-permission android:name="android.permission.REAL_GET_TASKS" />
+    <uses-permission android:name="android.permission.MANAGE_ACTIVITY_TASKS" />
+    <!-- 开机恢复触发器引擎（与 persistent 双保险） -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <application
+        android:name=".LedApplication"
+        android:allowBackup="false"
+        android:enableOnBackInvokedCallback="true"
+        android:icon="@drawable/ic_led"
+        android:label="@string/app_name"
+        android:persistent="true"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.SubSettingsBase.Expressive">
+
+        <!-- 设置界面：由系统设置显式启动（Settings 的 SystemDashboardFragment）；不提供 LAUNCHER 入口。 -->
+        <activity
+            android:name=".LedSettingsActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.SubSettingsBase.Expressive" />
+
+        <!-- 触发引擎服务：普通 started Service（非前台服务、无通知），依赖 persistent 进程常驻。 -->
+        <service
+            android:name=".LedEffectService"
+            android:exported="false" />
+
+        <!-- 通知触发器：NotificationListenerService（由系统绑定；需用户在「通知使用权」授权）。 -->
+        <service
+            android:name=".LedNotificationListener"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- 开机/替换包后兜底拉起触发引擎服务。 -->
+        <receiver
+            android:name=".LedBootReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

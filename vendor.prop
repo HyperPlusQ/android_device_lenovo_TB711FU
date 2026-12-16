@@ -1,0 +1,9 @@
+# vendor.prop for TB711FU
+ro.hardware.chipname=mt6991
+persist.vendor.connsys.wifi=1
+# TODO: dump ro.vendor.* from adb
+# NOTE: do NOT set ro.vendor.build.version.sdk here. The build system
+# auto-generates it from the platform SDK (37); a hand-set 35 collides
+# with the generated 37 and post_process_props fails the build on
+# conflicting duplicate values. Shipping API 35 is already expressed via
+# ro.product.first_api_level / ro.board.first_api_level (auto-added).

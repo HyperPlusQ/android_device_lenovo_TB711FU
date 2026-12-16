@@ -1,0 +1,42 @@
+# TB711FU boot-milestone debug (remove after bringup).
+# Proves second-stage init runs: early-init lights backlight + RGB,
+# boot turns red off. Writes to missing nodes fail silently (init logs
+# only, boot continues). Readout: LEDs never change = second-stage
+# never ran (first-stage/mount death); red stays on = died between
+# early-init and boot; red goes off = survived into boot trigger.
+on early-init
+    write /sys/class/leds/lcd-backlight/brightness 255
+    write /sys/class/leds/red/brightness 255
+    write /sys/class/leds/green/brightness 255
+    write /sys/class/leds/blue/brightness 255
+
+on boot
+    write /sys/class/leds/red/brightness 0
+
+# TB711FU USB bringup (device glue for configfs adbd; replaces missing
+# init.mt8799.usb.rc). UDC name from stock recovery rc fingerprints.
+on init
+    mkdir /config/usb_gadget/g1 0770 shell shell
+    mkdir /config/usb_gadget/g1/strings/0x409 0770 shell shell
+    write /config/usb_gadget/g1/idVendor 0x18d1
+    write /config/usb_gadget/g1/idProduct 0x4ee0
+    write /config/usb_gadget/g1/bcdDevice 0x0220
+    write /config/usb_gadget/g1/bcdUSB 0x0200
+    mkdir /config/usb_gadget/g1/functions/ffs.adb 0770 shell shell
+    mkdir /config/usb_gadget/g1/configs/b.1 0770 shell shell
+    mkdir /config/usb_gadget/g1/configs/b.1/strings/0x409 0770 shell shell
+
+# adbd only sets sys.usb.ffs.ready=1 after it can open /dev/usb-ffs/adb/ep0,
+# and AOSP configfs init glue only starts adbd on sys.usb.config=adb -- it
+# never mounts the adb functionfs. Without this mount the gadget never binds
+# and normal-boot adb never enumerates. (Stock does the same in
+# init.mt6991.usb.rc on post-fs.)
+on post-fs
+    mkdir /dev/usb-ffs 0775 shell shell
+    mkdir /dev/usb-ffs/adb 0770 shell shell
+    mount functionfs adb /dev/usb-ffs/adb rmode=0770,fmode=0660,uid=2000,gid=2000
+
+on boot
+    setprop sys.usb.configfs 1
+    setprop sys.usb.controller 16701000.usb0
+    setprop sys.usb.config adb

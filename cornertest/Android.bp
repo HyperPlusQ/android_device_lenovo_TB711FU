@@ -1,0 +1,24 @@
+//
+// CornerTest — 屏幕物理圆角测试 App（com.lenovo.cornertest / CornerTestActivity）
+//
+// 自包含的纯平台 App：不依赖 AndroidX/Material，只用 android_app 默认依赖，
+// 方便快速迭代（`m CornerTest`，~1 分钟）并用 adb install -r 覆盖安装。
+// 用于目测确定 TB711FU 屏幕物理圆角半径 R，并验证系统动画圆角资源。
+//
+android_app {
+    name: "CornerTest",
+
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+
+    // 使用平台 API（WindowInsetsController / setDecorFitsSystemWindows 等）并以
+    // 平台签名安装到 /system/app/CornerTest/CornerTest.apk。
+    platform_apis: true,
+    certificate: "platform",
+
+    // 测试 App 不做 dexpreopt，只保留 APK 安装。
+    optimize: {
+        enabled: false,
+    },
+}

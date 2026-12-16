@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    LED 灯效设置页偏好树（SettingsLib Expressive 原生控件，与系统设置/DolbySettings 同款）：
+      - MainSwitchPreference：总开关（primaryContainer 高亮大圆角卡，同原生「旋转设置」页的自动旋转开关）
+      - PreferenceCategory「触发器」+ 6 个 SwitchPreferenceCompat 行（Expressive 圆角行卡）：
+        行点击打开编辑弹窗（样式/颜色/亮度/方向/速度/音频/目标应用/通知时长），
+        右侧 Material 开关切换该触发器启用状态；摘要由 LedSettingsFragment 在运行时设置
+        （彩色圆点 + 当前效果摘要）。
+      - PreferenceCategory「权限」+ 通知使用权行（点按跳转 Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS）。
+    所有偏好 persistent=false：状态由 LedConfig（SharedPreferences）持久化，由引擎统一应用。
+    偏好 key 由 LedSettingsFragment 绑定：master_switch / pref_<triggerKey> / nls_pref。
+-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <com.android.settingslib.widget.MainSwitchPreference
+        android:key="master_switch"
+        android:persistent="false"
+        android:summary="@string/master_summary_off"
+        android:title="@string/master_title" />
+
+    <PreferenceCategory
+        android:key="cat_triggers"
+        android:title="@string/section_triggers">
+
+        <!-- 用 LedSwitchPreference（SwitchPreferenceCompat 子类）：行点击只打开编辑弹窗，
+             开关本体点击才切换启用；否则 AndroidX 会先 onClick() 切换、再回调行点击监听。 -->
+        <com.lenovo.ledcontrol.LedSwitchPreference
+            android:key="pref_manual"
+            android:persistent="false"
+            android:title="@string/trigger_manual_name" />
+
+        <com.lenovo.ledcontrol.LedSwitchPreference
+            android:key="pref_music"
+            android:persistent="false"
+            android:title="@string/trigger_music_name" />
+
+        <com.lenovo.ledcontrol.LedSwitchPreference
+            android:key="pref_app"
+            android:persistent="false"
+            android:title="@string/trigger_app_name" />
+
+        <com.lenovo.ledcontrol.LedSwitchPreference
+            android:key="pref_notification"
+            android:persistent="false"
+            android:title="@string/trigger_notification_name" />
+
+        <com.lenovo.ledcontrol.LedSwitchPreference
+            android:key="pref_charging"
+            android:persistent="false"
+            android:title="@string/trigger_charging_name" />
+
+        <com.lenovo.ledcontrol.LedSwitchPreference
+            android:key="pref_always_on"
+            android:persistent="false"
+            android:title="@string/trigger_alwayson_name" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="cat_permissions"
+        android:title="@string/section_permissions">
+
+        <Preference
+            android:key="nls_pref"
+            android:persistent="false"
+            android:title="@string/nls_title" />
+    </PreferenceCategory>
+</PreferenceScreen>

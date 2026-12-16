@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.lenovo.cornertest"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <!-- 本 App 不需要任何权限：纯绘制 + 全屏沉浸 + 保持亮屏。 -->
+
+    <application
+        android:allowBackup="false"
+        android:icon="@drawable/ic_corner_test"
+        android:label="@string/app_name"
+        android:supportsRtl="false"
+        android:theme="@style/CornerTestTheme">
+
+        <!-- configChanges: 旋转/尺寸变化时自己处理（不重建 Activity，半径值保持），
+             CornerView 会按新的宽高重新按四个角绘制。 -->
+        <activity
+            android:name=".CornerTestActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|density"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English (default). Simplified Chinese lives in values-zh-rCN/strings.xml. -->
+<resources>
+    <string name="app_name">Refresh rate</string>
+
+    <!-- Section header -->
+    <string name="section_refresh">Refresh rate</string>
+
+    <!-- Single-select rows (CheckBoxPreference) -->
+    <string name="refresh_auto_title">Auto</string>
+    <string name="refresh_auto_summary">Adaptive refresh rate, balancing smoothness and battery</string>
+    <string name="refresh_144_title">144 Hz</string>
+    <string name="refresh_144_summary">Smoothest — great for gaming and fast scrolling</string>
+    <string name="refresh_120_title">120 Hz</string>
+    <string name="refresh_120_summary">Balanced smoothness and battery</string>
+    <string name="refresh_60_title">60 Hz</string>
+    <string name="refresh_60_summary">More battery savings for everyday reading</string>
+</resources>

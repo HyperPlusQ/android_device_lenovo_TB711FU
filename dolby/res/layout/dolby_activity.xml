@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    杜比音效设置页容器：CollapsingToolbarBaseActivity 会把本布局 inflate 到 content_frame 里，
+    偏好列表由 DolbySettingsFragment 放入 main_content（与 LineageParts 的 PartsActivity 一致）。
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main_content"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" />

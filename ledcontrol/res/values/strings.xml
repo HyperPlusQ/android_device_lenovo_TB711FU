@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English (default). Simplified Chinese lives in values-zh-rCN/strings.xml. -->
+<resources>
+    <string name="app_name">LED Effects</string>
+
+    <!-- Master switch (MainSwitchPreference) -->
+    <string name="master_title">Enable LED effects control</string>
+    <string name="master_summary_on">Running</string>
+    <string name="master_summary_off">Off</string>
+    <string name="master_summary_starting">Starting…</string>
+
+    <!-- Trigger rows (SwitchPreferenceCompat) -->
+    <string name="section_triggers">Triggers</string>
+    <string name="trigger_manual_name">Manual</string>
+    <string name="trigger_music_name">Music</string>
+    <string name="trigger_app_name">App state</string>
+    <string name="trigger_notification_name">Notification</string>
+    <string name="trigger_charging_name">Charging</string>
+    <string name="trigger_alwayson_name">Always on</string>
+
+    <!-- Permissions section -->
+    <string name="section_permissions">Permissions</string>
+    <string name="nls_title">Notification access</string>
+    <string name="nls_status_granted">Granted — notifications can trigger effects</string>
+    <string name="nls_status_denied">Not granted — tap to open settings</string>
+    <string name="nls_open_failed">Unable to open notification access settings</string>
+
+    <!-- Shared (also used by LedEffectEngine.describeEffect) -->
+    <string name="effect_desc_fmt">%1$s · %2$s · %3$s</string>
+
+    <!-- Edit dialog -->
+    <string name="lbl_style">Style</string>
+    <string name="lbl_colors">Colors</string>
+    <string name="lbl_brightness">Brightness</string>
+    <string name="lbl_direction">Direction</string>
+    <string name="lbl_speed">Speed</string>
+    <string name="speed_value_fmt">%1$d / 10</string>
+    <string name="lbl_audio_mode">Audio mode</string>
+    <string name="lbl_notif_timeout">Hold after arrival</string>
+    <string name="notif_timeout_hint">Lights up when a notification arrives; stays for the chosen duration, or turns off early if the notification is cleared — whichever comes first.</string>
+    <string name="lbl_app">Target app</string>
+    <string name="lbl_preview">Preview</string>
+    <string name="app_not_selected">No app selected</string>
+    <string name="app_pick_title">Choose an app</string>
+    <string name="app_pick_none">No launchable apps found</string>
+    <string name="btn_pick_app">Choose app</string>
+
+    <!-- Color dialog -->
+    <string name="color_dialog_title">Pick a color</string>
+    <string name="color_dialog_custom">Hex color (#RRGGBB)</string>
+    <string name="color_dialog_delete">Remove</string>
+    <string name="color_invalid">Enter a valid color, e.g. #FF0000 or 0xFF0000</string>
+    <string name="color_limit_reached">Up to 9 colors are supported</string>
+
+    <string name="save">Save</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Order MUST match LedConfig.UI_STYLES -->
+    <string-array name="style_names">
+        <item>Steady on</item>
+        <item>Breathe</item>
+        <item>Flowing</item>
+        <item>Color change</item>
+        <item>Color pulse</item>
+        <item>Spiral rainbow</item>
+        <item>Flash</item>
+        <item>Dynamic</item>
+        <item>Music rhythm</item>
+        <item>Music rhythm II</item>
+        <item>Charge level</item>
+        <item>201 (direction)</item>
+        <item>204 (speed)</item>
+        <item>111 (extra)</item>
+    </string-array>
+
+    <!-- Order MUST match LedConfig.UI_BRIGHTNESS -->
+    <string-array name="brightness_names">
+        <item>Dim (60)</item>
+        <item>Low (80)</item>
+        <item>Medium (120)</item>
+        <item>High (140)</item>
+    </string-array>
+
+    <!-- Order MUST match LedConfig.UI_DIRECTIONS -->
+    <string-array name="direction_names">
+        <item>0 (default)</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+
+    <!-- Order MUST match LedConfig.UI_AUDIO_MODES -->
+    <string-array name="audio_mode_names">
+        <item>Follow media volume (0–20)</item>
+        <item>Headset mode (20)</item>
+    </string-array>
+
+    <!-- Order MUST match LedConfig.UI_NOTIF_TIMEOUTS -->
+    <string-array name="notif_timeout_names">
+        <item>5 s</item>
+        <item>8 s</item>
+        <item>10 s</item>
+        <item>15 s</item>
+        <item>30 s</item>
+        <item>60 s</item>
+    </string-array>
+</resources>

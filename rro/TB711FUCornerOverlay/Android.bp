@@ -1,0 +1,24 @@
+// Display rounded-corner overlay for TB711FU (Lenovo Legion Y900 11, TB711FU).
+//
+// Static RRO on the product partition, targeting the framework ("android")
+// package.  Declares the physical panel corner radius (user-measured: 14dp)
+// so that:
+//   * framework RoundedCorners / DisplayShape / SystemUI ScreenDecorations see
+//     a rounded-corner radius (hasTop/hasBottom become true; 8dp software
+//     wedges are drawn inside the physical black bezel area and are not
+//     visible on this panel);
+//   * WM Shell, Launcher3 Quickstep and AppCompatRoundedCorners read
+//     ScreenDecorationsUtils.getWindowCornerRadius() = 14dp * 1.0 = 35px and
+//     animate app windows with rounded corners that match the physical panel.
+//
+// Before this overlay, rounded_corner_radius was 0dp both on stock ZUXOS and on
+// the LineageOS T4 build (see dev-notes/audit-corner.md).
+//
+// Installed as /product/overlay/TB711FUCornerOverlay.apk, default-enabled.
+
+runtime_resource_overlay {
+    name: "TB711FUCornerOverlay",
+    certificate: "platform",
+    product_specific: true,
+    sdk_version: "current",
+}

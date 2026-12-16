@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    LED 灯效设置页容器：CollapsingToolbarBaseActivity 会把本布局 inflate 到 content_frame 里，
+    偏好列表由 LedSettingsFragment 放入 led_content（与 DolbySettings 的 dolby_activity.xml 一致）。
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/led_content"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" />

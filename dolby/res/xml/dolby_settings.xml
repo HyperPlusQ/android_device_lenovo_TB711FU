@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    杜比音效设置页偏好树（SettingsLib Expressive 原生控件）：
+      - MainSwitchPreference：总开关（蓝色高亮卡片，同原生「旋转设置」的自动旋转开关）
+      - 场景模式：动态 / 电影 / 音乐 / 游戏 / 自定义（CheckBoxPreference 单选行）
+      - 自定义时显示（高级调节）：
+          · 输出设备：扬声器 / 耳机（编辑组；默认跟随当前输出，摘要中「当前输出」标记实际路由）
+          · 均衡器：5 段 SliderPreference（由扬声器与耳机共享；DAP 仅支持 profile 级 GEQ）
+          · 智能均衡：4 选 1（按输出设备分别保存）
+          · 音效增强：音效强度、对白增强（按输出设备分别保存）+ 恢复默认
+    所有偏好 persistent=false：状态由 DolbyState（SharedPreferences "dolby_settings"）持久化。
+-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <com.android.settingslib.widget.MainSwitchPreference
+        android:key="dolby_switch"
+        android:persistent="false"
+        android:summary="@string/master_summary_off"
+        android:title="@string/master_title" />
+
+    <PreferenceCategory
+        android:key="cat_modes"
+        android:title="@string/section_modes">
+
+        <CheckBoxPreference
+            android:key="mode_dynamic"
+            android:persistent="false"
+            android:summary="@string/mode_dynamic_summary"
+            android:title="@string/mode_dynamic_title" />
+
+        <CheckBoxPreference
+            android:key="mode_movie"
+            android:persistent="false"
+            android:summary="@string/mode_movie_summary"
+            android:title="@string/mode_movie_title" />
+
+        <CheckBoxPreference
+            android:key="mode_music"
+            android:persistent="false"
+            android:summary="@string/mode_music_summary"
+            android:title="@string/mode_music_title" />
+
+        <CheckBoxPreference
+            android:key="mode_game"
+            android:persistent="false"
+            android:summary="@string/mode_game_summary"
+            android:title="@string/mode_game_title" />
+
+        <CheckBoxPreference
+            android:key="mode_custom"
+            android:persistent="false"
+            android:summary="@string/mode_custom_summary"
+            android:title="@string/mode_custom_title" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="cat_output"
+        android:summary="@string/cat_output_summary"
+        android:title="@string/cat_output_title">
+
+        <CheckBoxPreference
+            android:key="out_speaker"
+            android:persistent="false"
+            android:summary="@string/out_speaker_summary"
+            android:title="@string/out_speaker_title" />
+
+        <CheckBoxPreference
+            android:key="out_headphone"
+            android:persistent="false"
+            android:summary="@string/out_headphone_summary"
+            android:title="@string/out_headphone_title" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="cat_eq"
+        android:summary="@string/cat_eq_summary"
+        android:title="@string/cat_eq_title">
+
+        <com.android.settingslib.widget.SliderPreference
+            android:key="geq_0"
+            android:persistent="false"
+            android:title="@string/eq_band_0" />
+
+        <com.android.settingslib.widget.SliderPreference
+            android:key="geq_1"
+            android:persistent="false"
+            android:title="@string/eq_band_1" />
+
+        <com.android.settingslib.widget.SliderPreference
+            android:key="geq_2"
+            android:persistent="false"
+            android:title="@string/eq_band_2" />
+
+        <com.android.settingslib.widget.SliderPreference
+            android:key="geq_3"
+            android:persistent="false"
+            android:title="@string/eq_band_3" />
+
+        <com.android.settingslib.widget.SliderPreference
+            android:key="geq_4"
+            android:persistent="false"
+            android:title="@string/eq_band_4" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="cat_ieq"
+        android:title="@string/cat_ieq_title">
+
+        <CheckBoxPreference
+            android:key="ieq_0"
+            android:persistent="false"
+            android:title="@string/ieq_0" />
+
+        <CheckBoxPreference
+            android:key="ieq_1"
+            android:persistent="false"
+            android:title="@string/ieq_1" />
+
+        <CheckBoxPreference
+            android:key="ieq_2"
+            android:persistent="false"
+            android:title="@string/ieq_2" />
+
+        <CheckBoxPreference
+            android:key="ieq_3"
+            android:persistent="false"
+            android:title="@string/ieq_3" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="cat_effects"
+        android:title="@string/cat_effects_title">
+
+        <com.android.settingslib.widget.SliderPreference
+            android:key="strength"
+            android:persistent="false"
+            android:title="@string/strength_title" />
+
+        <com.android.settingslib.widget.SliderPreference
+            android:key="de_level"
+            android:persistent="false"
+            android:title="@string/de_title" />
+
+        <Preference
+            android:key="reset_custom"
+            android:persistent="false"
+            android:summary="@string/reset_summary"
+            android:title="@string/reset_title" />
+    </PreferenceCategory>
+</PreferenceScreen>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.lenovo.tb711fu.brightnessoverlay"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <!--
+      targetPackage="android": framework-res.
+      isStatic="true": enabled by default, not runtime-toggleable (matches the
+      stock FrameworkResOverlay* RROs, which are also static).
+      priority="9000": the device has no /product/etc/overlay/config/config.xml,
+      so OverlayConfig sorts static overlays by (targetPackage, android:priority,
+      path).  Stock product overlays (Lgsi Frameworks, priority 2000/3000) and
+      vendor overlays (priority 1/2) are all below 9000, so this overlay wins
+      for every resource it defines regardless of partition index order.
+    -->
+    <overlay
+        android:targetPackage="android"
+        android:priority="9000"
+        android:isStatic="true" />
+
+    <application android:hasCode="false" />
+</manifest>

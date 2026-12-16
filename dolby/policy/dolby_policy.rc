@@ -1,0 +1,15 @@
+# 开机早期（on early-boot，早于 on boot 的 class_start hal/core）把 /system_ext/etc/dolby/ 下的
+# 杜比立体声输出策略 bind-mount 到 /vendor/etc 同名文件；仅 overlay 内存视图，不改 /vendor 分区。
+# 安装路径：/system_ext/etc/init/dolby_policy.rc（由 device.mk 的 PRODUCT_COPY_FILES 拷贝）。
+# 运行域：dolby_policy_setup（sepolicy_ext/dolby_policy_setup.te）；oneshot，exit 后 init 继续。
+
+service dolby_policy_setup /system_ext/bin/dolby_policy_setup
+    class core
+    user root
+    group root
+    oneshot
+    disabled
+    seclabel u:r:dolby_policy_setup:s0
+
+on early-boot
+    exec_start dolby_policy_setup

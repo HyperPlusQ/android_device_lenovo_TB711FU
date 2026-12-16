@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 简体中文（默认英文在 values/strings.xml）。 -->
+<resources>
+    <string name="app_name">屏幕刷新率</string>
+
+    <!-- 分组标题 -->
+    <string name="section_refresh">刷新率</string>
+
+    <!-- 单选行（CheckBoxPreference） -->
+    <string name="refresh_auto_title">自动</string>
+    <string name="refresh_auto_summary">动态调节刷新率，兼顾流畅与省电</string>
+    <string name="refresh_144_title">144Hz</string>
+    <string name="refresh_144_summary">最流畅，适合游戏与高速滑动</string>
+    <string name="refresh_120_title">120Hz</string>
+    <string name="refresh_120_summary">流畅与省电的平衡</string>
+    <string name="refresh_60_title">60Hz</string>
+    <string name="refresh_60_summary">更省电，适合日常阅读</string>
+</resources>

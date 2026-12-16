@@ -1,0 +1,4 @@
+// Soong namespace for TB711FU (required by PRODUCT_SOONG_NAMESPACES and
+// the vendor/lenovo/TB711FU soong_namespace import).
+soong_namespace {
+}

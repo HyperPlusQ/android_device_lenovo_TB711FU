@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- 圆角底板 -->
+    <path
+        android:fillColor="#FF2563EB"
+        android:pathData="M10,4h28a6,6 0 0 1 6,6v28a6,6 0 0 1 -6,6h-28a6,6 0 0 1 -6,-6v-28a6,6 0 0 1 6,-6z" />
+    <!-- 灯泡 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M24,11a9,9 0 0 0 -9,9c0,3.2 1.6,5.9 4,7.5V31a2,2 0 0 0 2,2h6a2,2 0 0 0 2,-2v-3.5c2.4,-1.6 4,-4.3 4,-7.5a9,9 0 0 0 -9,-9z" />
+    <!-- 灯座 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M20,35h8v2h-8z" />
+</vector>

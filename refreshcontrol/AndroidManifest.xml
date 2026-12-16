@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    屏幕刷新率控制（com.lenovo.refreshcontrol）—— system_ext 特权应用。
+
+    功能：读写 Settings.System 的 min_refresh_rate / peak_refresh_rate（显示刷新率锁定）。
+      * 自动：delete 两个键（恢复系统默认：动态刷新率，空闲可降到 30Hz）；
+      * 144Hz / 120Hz / 60Hz：把两个键都写成对应整数频率（min == peak，锁定渲染帧率范围）。
+    DisplayModeDirector 通过 SettingsObserver 监听这两个键并即时重新投票（Vote），
+    SurfaceFlinger 随 DesiredDisplayModeSpecs 切换模式；无需重启，重启后仍持久化。
+
+    页面：CollapsingToolbarBaseActivity + SettingsBasePreferenceFragment，主题沿用
+    SettingsLib 的 Theme.SubSettingsBase.Expressive（与系统设置 / DolbySettings / LedControl 一致），
+    控件为 SettingsLib Expressive 原生偏好（PreferenceCategory + CheckBoxPreference 单选卡片）。
+
+    常驻方式：无常驻（不设 android:persistent，无 Service / Receiver / 通知）；
+    入口：仅由系统设置（DisplaySettings 的「屏幕刷新率」项，Display → 其他显示控件）显式启动，
+    不提供 LAUNCHER 入口。写入权限为特权白名单授予的 WRITE_SECURE_SETTINGS（写非公开
+    Settings.System 键）+ WRITE_SETTINGS（声明兼容，SettingsProvider 对特权应用校验）。
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.lenovo.refreshcontrol"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <uses-sdk
+        android:minSdkVersion="37"
+        android:targetSdkVersion="37" />
+
+    <!-- 写 Settings.System 的 @hide 键 min_refresh_rate / peak_refresh_rate（signature|privileged） -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <!-- 写 Settings.System（SettingsProvider 对特权应用放行；声明以便权限白名单与审核可见） -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+
+    <application
+        android:allowBackup="false"
+        android:enableOnBackInvokedCallback="true"
+        android:icon="@drawable/ic_refresh_rate"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.SubSettingsBase.Expressive">
+
+        <!-- 设置界面：由系统设置（DisplaySettings 的「屏幕刷新率」项）显式启动；不提供 LAUNCHER 入口。 -->
+        <activity
+            android:name=".RefreshSettingsActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.SubSettingsBase.Expressive" />
+    </application>
+</manifest>

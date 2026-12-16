@@ -1,0 +1,21 @@
+// Auto-brightness tuning overlay for TB711FU (Lenovo Legion Y900 11, TB711FU).
+//
+// Static RRO on the product partition, targeting the framework ("android")
+// package.  Overrides the auto-brightness config that would otherwise come
+// from the stock vendor RROs:
+//   /vendor/overlay/FrameworkResOverlayExt  (config_autoBrightnessLevels /
+//                                            config_autoBrightnessLcdBacklightValues)
+//   /vendor/overlay/FrameworkResOverlay     (config_screenBrightnessSettingDefaultFloat,
+//                                            config_screenBrightnessSettingMaxFloat,
+//                                            config_screenBrightnessSettingMinFloat, ...)
+// and the AOSP framework-res defaults (debounce 4000/8000 ms, dim float 0.05,
+// ramp rate slow 60 = 59/254 per second).
+//
+// See dev-notes/audit-bright.md for the analysis.
+
+runtime_resource_overlay {
+    name: "TB711FUBrightnessOverlay",
+    certificate: "platform",
+    product_specific: true,
+    sdk_version: "current",
+}

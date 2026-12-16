@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DolbySettings（com.lenovo.dolbysettings）特权应用权限白名单。
+    注意：MODIFY_AUDIO_SETTINGS 在 frameworks/base/core/res/AndroidManifest.xml 中是
+    protectionLevel=normal，普通安装即授予；这里仅作为显式声明/文档化保留。
+-->
+<permissions>
+    <privapp-permissions package="com.lenovo.dolbysettings">
+        <!-- 把开关/模式镜像到 Settings.Secure，供 Settings 入口摘要显示（dolby_effect_enabled/mode） -->
+        <permission name="android.permission.WRITE_SECURE_SETTINGS" />
+        <!-- normal 权限，安装即授予；仅作为文档化保留 -->
+        <permission name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    </privapp-permissions>
+</permissions>

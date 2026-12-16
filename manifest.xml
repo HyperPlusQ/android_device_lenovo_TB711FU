@@ -1,0 +1,9 @@
+<!-- Minimal device VINTF manifest for TB711FU bringup.
+     HAL entries come from vintf fragments auto-installed by the
+     PRODUCT_PACKAGES HAL services (health/sensors/usb/wifi/...);
+     this base file only declares the device manifest itself.
+     Mirrors hardware/interfaces/compatibility_matrices/manifest.empty.xml.
+     MTK blob AIDL HALs (audio.mediatek, bluetooth, thermal, ...) are NOT
+     listed yet; they will not be discoverable until wired here (post-boot
+     bringup task, needs live dumps). -->
+<manifest version="1.0" type="device" target-level="202404" />

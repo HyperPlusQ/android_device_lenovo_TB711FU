@@ -1,0 +1,9 @@
+out/
+.repo/
+*.log
+*.tmp
+gapps/
+.gradle/
+.idea/
+*.class
+*.o

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    杜比音效（Dolby Atmos / DAP）设置 App。
+    - system_ext/priv-app 特权应用，platform 签名，platform_apis；无桌面图标（由 Settings 的
+      「提示音和振动 → 杜比音效」入口以显式 ComponentName 启动），也没有常驻通知。
+    - 设置页沿用 LineageParts「旋转设置」页的原生实现（SettingsLib Expressive 偏好页 +
+      CollapsingToolbarBaseActivity），主题为 Theme.SubSettingsBase.Expressive。
+    - android:persistent="true"：进程由 AMS 常驻；DolbyApplication.onCreate 里恢复 DAP 效果，
+      使开机后杜比设置立即生效（另有 BOOT_COMPLETED / MY_PACKAGE_REPLACED 广播兜底）。
+    - MODIFY_AUDIO_SETTINGS 是 normal 权限，仅用于 createEffect 的会话检查（见 audit-dolby.md）。
+    - WRITE_SECURE_SETTINGS（signature|privileged，已在 privapp-permissions 白名单）仅用于把
+      「开关/模式」镜像到 Settings.Secure，供系统设置「提示音和振动」页的入口摘要动态显示
+      （dolby_effect_enabled / dolby_effect_mode）。
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.lenovo.dolbysettings"
+    android:versionCode="3"
+    android:versionName="2.1">
+
+    <uses-sdk
+        android:minSdkVersion="37"
+        android:targetSdkVersion="37" />
+
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+
+    <application
+        android:name=".DolbyApplication"
+        android:allowBackup="false"
+        android:icon="@drawable/ic_dolby"
+        android:label="@string/app_name"
+        android:persistent="true"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.SubSettingsBase.Expressive">
+
+        <activity
+            android:name=".DolbySettingsActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.SubSettingsBase.Expressive" />
+
+        <receiver
+            android:name=".DolbyBootReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.USER_UNLOCKED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

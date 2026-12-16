@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        页面主体为 SettingsLib Expressive 原生偏好控件（平台主题链 Theme.SubSettingsBase.Expressive，
+        见 AndroidManifest），只定义 android:colorPrimary 等平台属性，不含 Material 属性；
+        因此复用 Material 控件的编辑/颜色/应用选择对话框使用独立 Material 3 主题上下文
+        （LedDialogTheme + DynamicColors.wrapContextIfAvailable，见 LedSettingsFragment.dialogContext()）。
+        本文件保留对话框布局所需的 3 个样式 + 对话框专用主题。
+    -->
+
+    <!-- 圆形色块（48dp 卡片 -> 24dp 圆角；Outlined 提供描边，浅色下白/浅色也可见） -->
+    <style name="LedSwatch" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardCornerRadius">24dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <!-- 对话框小标签 -->
+    <style name="LedLabel" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textColor">?attr/colorPrimary</item>
+    </style>
+
+    <style name="LedValue" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <!-- 对话框专用主题：Material 3 Expressive + 动态取色；与页面（SettingsLib Expressive）视觉一致。 -->
+    <style name="LedDialogTheme" parent="Theme.Material3Expressive.DynamicColors.DayNight.NoActionBar" />
+</resources>

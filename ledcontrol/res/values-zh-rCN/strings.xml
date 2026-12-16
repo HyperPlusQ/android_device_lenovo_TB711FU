@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 简体中文（默认英文在 values/strings.xml）。数组顺序必须与 LedConfig.UI_* 一致。 -->
+<resources>
+    <string name="app_name">LED 灯效</string>
+
+    <!-- 主开关（MainSwitchPreference） -->
+    <string name="master_title">启用 LED 灯效控制</string>
+    <string name="master_summary_on">运行中</string>
+    <string name="master_summary_off">已关闭</string>
+    <string name="master_summary_starting">启动中…</string>
+
+    <!-- 触发器行（SwitchPreferenceCompat） -->
+    <string name="section_triggers">触发器</string>
+    <string name="trigger_manual_name">手动</string>
+    <string name="trigger_music_name">音乐</string>
+    <string name="trigger_app_name">应用状态</string>
+    <string name="trigger_notification_name">通知</string>
+    <string name="trigger_charging_name">充电</string>
+    <string name="trigger_alwayson_name">常亮</string>
+
+    <!-- 权限 -->
+    <string name="section_permissions">权限</string>
+    <string name="nls_title">通知使用权</string>
+    <string name="nls_status_granted">已授权，通知可触发灯效</string>
+    <string name="nls_status_denied">未授权，点按前往设置</string>
+    <string name="nls_open_failed">无法打开通知使用权设置</string>
+
+    <!-- 共用（LedEffectEngine.describeEffect 也使用） -->
+    <string name="effect_desc_fmt">%1$s · %2$s · %3$s</string>
+
+    <!-- 编辑弹窗 -->
+    <string name="lbl_style">样式</string>
+    <string name="lbl_colors">颜色</string>
+    <string name="lbl_brightness">亮度</string>
+    <string name="lbl_direction">方向</string>
+    <string name="lbl_speed">速度</string>
+    <string name="speed_value_fmt">%1$d / 10</string>
+    <string name="lbl_audio_mode">音频模式</string>
+    <string name="lbl_notif_timeout">通知到达后保持</string>
+    <string name="notif_timeout_hint">通知到达时点亮；保持所选时长，或通知被清除时提前熄灭（先到为准）。</string>
+    <string name="lbl_app">目标应用</string>
+    <string name="lbl_preview">预览</string>
+    <string name="app_not_selected">未选择应用</string>
+    <string name="app_pick_title">选择应用</string>
+    <string name="app_pick_none">未找到可启动的应用</string>
+    <string name="btn_pick_app">选择应用</string>
+
+    <!-- 颜色弹窗 -->
+    <string name="color_dialog_title">选择颜色</string>
+    <string name="color_dialog_custom">自定义颜色（#RRGGBB）</string>
+    <string name="color_dialog_delete">删除</string>
+    <string name="color_invalid">请输入有效颜色，例如 #FF0000 或 0xFF0000</string>
+    <string name="color_limit_reached">最多支持 9 种颜色</string>
+
+    <string name="save">保存</string>
+    <string name="ok">确定</string>
+    <string name="cancel">取消</string>
+
+    <!-- 顺序必须与 LedConfig.UI_STYLES 一致 -->
+    <string-array name="style_names">
+        <item>常亮</item>
+        <item>呼吸</item>
+        <item>流光</item>
+        <item>颜色渐变</item>
+        <item>颜色律动</item>
+        <item>螺旋彩虹</item>
+        <item>闪烁</item>
+        <item>动态</item>
+        <item>音乐律动</item>
+        <item>音乐律动 II</item>
+        <item>充电进度</item>
+        <item>201（方向）</item>
+        <item>204（速度）</item>
+        <item>111（扩展）</item>
+    </string-array>
+
+    <!-- 顺序必须与 LedConfig.UI_BRIGHTNESS 一致 -->
+    <string-array name="brightness_names">
+        <item>微亮 (60)</item>
+        <item>低 (80)</item>
+        <item>中 (120)</item>
+        <item>高 (140)</item>
+    </string-array>
+
+    <!-- 顺序必须与 LedConfig.UI_DIRECTIONS 一致 -->
+    <string-array name="direction_names">
+        <item>0（默认）</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+
+    <!-- 顺序必须与 LedConfig.UI_AUDIO_MODES 一致 -->
+    <string-array name="audio_mode_names">
+        <item>跟随媒体音量（0–20）</item>
+        <item>耳机模式（20）</item>
+    </string-array>
+
+    <!-- 顺序必须与 LedConfig.UI_NOTIF_TIMEOUTS 一致 -->
+    <string-array name="notif_timeout_names">
+        <item>5 秒</item>
+        <item>8 秒</item>
+        <item>10 秒</item>
+        <item>15 秒</item>
+        <item>30 秒</item>
+        <item>60 秒</item>
+    </string-array>
+</resources>

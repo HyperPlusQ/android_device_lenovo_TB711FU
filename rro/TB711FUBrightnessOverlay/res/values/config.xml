@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  TB711FU auto-brightness tuning (framework-res overlay, target android).
+
+  Goals (vs. stock ZUI / current T4 behaviour):
+   1. Faster response to ambient light changes ("变化迟钝"):
+        light sensor rate 250 ms -> 100 ms (more samples, tighter fast-lux)
+        brightening debounce 4000 ms -> 600 ms
+        darkening   debounce 8000 ms -> 1000 ms
+        slow ramp rate 60 (0.2323/s) -> 120 (0.4685/s)
+   2. Less dim / earlier brightening indoors ("偏暗"):
+        replace the coarse 17-step vendor lux table (flat 0.0276..0.248 up to
+        128 lux => 76 lux only gave 0.1616 ~ 80 nits) with a 18-step table
+        matching or slightly exceeding stock ZUI nits at 10..2000 lux
+        (76 lux -> 0.311 ~ 154 nits, 300 lux -> 0.522 ~ 257 nits, 1000 lux ->
+        0.740 ~ 363 nits).
+   3. Gentler DIM ("过早 dim 后几乎黑屏"):
+        config_screenBrightnessDimFloat 0.05 (26 nits) -> 0.10 (51 nits).
+        DIM = max(min(current - 0.04, DimFloat), 0); at 76 lux auto=0.311 the
+        dimmed screen becomes 0.10 = 51 nits instead of 0.05 = 26 nits.
+
+  Unit conventions (framework-res):
+   - config_autoBrightnessLevels: ambient lux breakpoints (int, ascending).
+     The framework prepends an implicit 0 lux point (getLuxLevels()).
+   - config_autoBrightnessLcdBacklightValues: one int per lux point
+     (len = Levels.len + 1), range 0..255.  Converting to the [0,1] brightness
+     used by SimpleMappingStrategy: brightness = (int - 1) / 254.
+   - config_brightness_ramp_rate_{slow,fast}: speed in brightness units/sec =
+     (int - 1) / 254.  Defaults: fast 180 -> 0.7047/s, slow 60 -> 0.2323/s.
+   - config_screenBrightnessDimFloat: brightness (0..1) the screen dims to
+     while the screen timeout is approaching.
+   - config_screenBrightnessMinimumDimAmountFloat (0.04, left at default):
+     DIM target = max(min(current - 0.04, DimFloat), 0).
+
+  Why SimpleMappingStrategy and not stock's PhysicalMappingStrategy:
+   DisplayDeviceConfig loads a DisplayBrightnessMappingConfig; autoBrightness
+   config is absent from this device's displayconfig XML, so it falls back to
+   config_autoBrightnessLevels + config_autoBrightnessLcdBacklightValues (this
+   file) with mBrightnessLevelsNits taken from
+   config_autoBrightnessDisplayValuesNits (left empty => physical mapping
+   rejected => SimpleMappingStrategy).  Stock ZUI did the physical mapping
+   through LgsiFrameworksOverlay's config_autoBrightnessDisplayValuesNits +
+   the vendor XML screenBrightnessMap [2 nits, 490 nits]; the vendor
+   backlight array alone was only ever used as a fallback and is what T4 has
+   been running.
+
+  Derived values (lux -> target brightness -> nits = 2 + 488 * b):
+     0 -> 0.0394 ->  21 nits   (pitch dark)
+    10 -> 0.0787 ->  40 nits
+    20 -> 0.1417 ->  71 nits
+    40 -> 0.2205 -> 110 nits
+    60 -> 0.2717 -> 135 nits
+    80 -> 0.3110 -> 154 nits
+   100 -> 0.3504 -> 173 nits
+   130 -> 0.4016 -> 198 nits
+   160 -> 0.4291 -> 211 nits
+   200 -> 0.4606 -> 227 nits
+   260 -> 0.5000 -> 246 nits
+   350 -> 0.5512 -> 271 nits
+   500 -> 0.6102 -> 300 nits
+   700 -> 0.6693 -> 329 nits
+  1000 -> 0.7402 -> 363 nits
+  1500 -> 0.8189 -> 402 nits
+  2500 -> 0.9016 -> 442 nits
+  5000 -> 0.9803 -> 480 nits
+ 10000 -> 1.0000 -> 490 nits
+-->
+<resources>
+
+    <!-- ===== Ambient light sensor sampling rate ===== -->
+    <!-- Default 250 ms (4 Hz). 100 ms (10 Hz) gives the 2 s fast-lux horizon
+         more samples and makes threshold crossings ~1-2 samples sooner.
+         config_autoBrightnessInitialLightSensorRate stays at -1 (same rate). -->
+    <integer name="config_autoBrightnessLightSensorRate">100</integer>
+
+    <!-- ===== Ambient light debounce (was 4000 / 8000 ms from framework-res) ===== -->
+    <!-- 600 / 1000 ms: the 10 %/20 % hysteresis against the current ambient lux
+         still filters flicker; the fast ramp smooths the brightness step. -->
+    <integer name="config_autoBrightnessBrighteningLightDebounce">600</integer>
+    <integer name="config_autoBrightnessDarkeningLightDebounce">1000</integer>
+
+    <!-- ===== Brightness ramp speed (was slow = 60 -> 0.2323/s) ===== -->
+    <!-- slow 120 -> 0.4685/s: a 0.30 brightness step takes ~0.64 s and a 0.50
+         step ~1.07 s; fast ramp (180 -> 0.7047/s) is left at the default. -->
+    <integer name="config_brightness_ramp_rate_slow">120</integer>
+
+    <!-- ===== DIM brightness (was 0.05 -> 26 nits) ===== -->
+    <dimen name="config_screenBrightnessDimFloat">0.10</dimen>
+
+    <!-- ===== Ambient lux -> backlight table ===== -->
+    <!-- 18 lux breakpoints (0 is implicit); 19 backlight ints, int = round(b*254)+1. -->
+    <integer-array name="config_autoBrightnessLevels">
+        <item>10</item>
+        <item>20</item>
+        <item>40</item>
+        <item>60</item>
+        <item>80</item>
+        <item>100</item>
+        <item>130</item>
+        <item>160</item>
+        <item>200</item>
+        <item>260</item>
+        <item>350</item>
+        <item>500</item>
+        <item>700</item>
+        <item>1000</item>
+        <item>1500</item>
+        <item>2500</item>
+        <item>5000</item>
+        <item>10000</item>
+    </integer-array>
+    <integer-array name="config_autoBrightnessLcdBacklightValues">
+        <item>11</item>   <!-- 0 lux     -> 0.0394 -->
+        <item>21</item>   <!-- 10 lux    -> 0.0787 -->
+        <item>37</item>   <!-- 20 lux    -> 0.1417 -->
+        <item>57</item>   <!-- 40 lux    -> 0.2205 -->
+        <item>70</item>   <!-- 60 lux    -> 0.2717 -->
+        <item>80</item>   <!-- 80 lux    -> 0.3110 -->
+        <item>90</item>   <!-- 100 lux   -> 0.3504 -->
+        <item>103</item>  <!-- 130 lux   -> 0.4016 -->
+        <item>110</item>  <!-- 160 lux   -> 0.4291 -->
+        <item>118</item>  <!-- 200 lux   -> 0.4606 -->
+        <item>128</item>  <!-- 260 lux   -> 0.5000 -->
+        <item>141</item>  <!-- 350 lux   -> 0.5512 -->
+        <item>156</item>  <!-- 500 lux   -> 0.6102 -->
+        <item>171</item>  <!-- 700 lux   -> 0.6693 -->
+        <item>189</item>  <!-- 1000 lux  -> 0.7402 -->
+        <item>209</item>  <!-- 1500 lux  -> 0.8189 -->
+        <item>230</item>  <!-- 2500 lux  -> 0.9016 -->
+        <item>250</item>  <!-- 5000 lux  -> 0.9803 -->
+        <item>255</item>  <!-- 10000 lux -> 1.0000 -->
+    </integer-array>
+
+</resources>

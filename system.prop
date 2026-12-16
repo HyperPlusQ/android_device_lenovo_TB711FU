@@ -1,0 +1,8 @@
+# system.prop for TB711FU
+ro.sf.lcd_density=400
+ro.surface_flinger.supports_frame_timestamps=1
+persist.sys.sf.native_mode=0
+# touch boost window (default 200ms): cover predictive-back exit animation instead of
+# re-selecting 30Hz at ~200ms after the swipe release (HWC mode switch -> ~250-310ms freeze)
+ro.surface_flinger.set_touch_timer_ms=600
+# TODO: fill ro.sf.lcd_density confirm 400 vs 416

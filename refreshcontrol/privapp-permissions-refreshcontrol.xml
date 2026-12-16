@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 特权应用 com.lenovo.refreshcontrol 的权限白名单（安装到 system_ext/etc/permissions/）。
+     只需列出 signature|privileged 权限；写入 Settings.System 用的 WRITE_SECURE_SETTINGS 与
+     WRITE_SETTINGS 都列上（前者是 SettingsProvider 对非公开键的硬性校验，后者为声明兼容与审计可见）。 -->
+<permissions>
+    <privapp-permissions package="com.lenovo.refreshcontrol">
+        <!-- 写 Settings.System 的 @hide 键 min_refresh_rate / peak_refresh_rate -->
+        <permission name="android.permission.WRITE_SECURE_SETTINGS" />
+        <!-- 写 Settings.System（SettingsProvider 对特权应用放行） -->
+        <permission name="android.permission.WRITE_SETTINGS" />
+    </privapp-permissions>
+</permissions>

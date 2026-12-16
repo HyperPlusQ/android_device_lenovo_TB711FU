@@ -1,0 +1,58 @@
+//
+// LED 灯效控制 App（com.lenovo.ledcontrol / LedSettingsActivity）
+// 构建为 system_ext 特权应用；通过平台 @SystemApi android.os.LedEffectManager
+// 驱动 vendor.lenovo.hardware.led.ILed/default（AIDL）。
+//
+// 自 v5 起设置页沿用 LineageParts「旋转设置」/ DolbySettings 的原生实现：
+// CollapsingToolbarBaseActivity + SettingsBasePreferenceFragment + SettingsLib
+// Expressive 偏好控件（MainSwitchPreference / SwitchPreferenceCompat / PreferenceCategory），
+// 主题为 Theme.SubSettingsBase.Expressive，风格与系统设置完全一致。
+//
+android_app {
+    name: "LedControl",
+
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+
+    // platform_apis: 使用 @hide 的平台 API（LedEffectManager、TaskStackListener 等）
+    platform_apis: true,
+    // 安装到 system_ext/priv-app
+    system_ext_specific: true,
+    certificate: "platform",
+    privileged: true,
+
+    // SettingsLib Expressive 原生偏好控件 + material + androidx.preference
+    // （与 device/lenovo/TB711FU/dolby/Android.bp 保持同一套依赖）。
+    static_libs: [
+        "SettingsLib",
+        "SettingsLibPreference",
+        "SettingsLibSettingsTheme",
+        "SettingsLibMainSwitchPreference",
+        "SettingsLibSliderPreference",
+        "SettingsLibCollapsingToolbarBaseActivity",
+        "com.google.android.material_material",
+        "androidx.activity_activity",
+        "androidx.annotation_annotation",
+        "androidx.annotation_annotation-experimental",
+        "androidx.appcompat_appcompat",
+        "androidx.coordinatorlayout_coordinatorlayout",
+        "androidx.core_core",
+        "androidx.dynamicanimation_dynamicanimation",
+        "androidx.fragment_fragment",
+        "androidx.lifecycle_lifecycle-runtime",
+        "androidx.preference_preference",
+        "androidx.recyclerview_recyclerview",
+        "androidx.resourceinspection_resourceinspection-annotation",
+        "androidx.transition_transition",
+        "androidx.vectordrawable_vectordrawable",
+        "androidx.viewpager2_viewpager2",
+        "androidx.graphics_graphics-shapes",
+        "error_prone_annotations",
+    ],
+
+    // 平台特权应用本身免 dexpreopt（与 AOSP 同类 app 一致），只保留 APK 安装。
+    optimize: {
+        enabled: false,
+    },
+}

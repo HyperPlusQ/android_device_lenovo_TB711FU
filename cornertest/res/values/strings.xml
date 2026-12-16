@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">圆角测试</string>
+    <string name="reset_label">重置 16</string>
+    <string name="screen_fmt">屏幕 %1$d × %2$d px · %3$d dpi</string>
+    <string name="hint">调整半径使白色弧线贴合屏幕物理圆角边缘：弧线越贴近边缘 = 越接近物理圆角；红色带越宽 = 半径偏大。灰色方块是物理屏幕的角（黑色 = 屏幕外/边框）。点按 - / + 每次 0.5 dp（长按连发），「重置」回到 16 dp。</string>
+</resources>

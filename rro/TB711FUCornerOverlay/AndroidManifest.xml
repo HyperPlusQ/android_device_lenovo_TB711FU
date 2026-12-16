@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.lenovo.tb711fu.corneroverlay"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <!--
+      targetPackage="android": framework-res.
+      isStatic="true": enabled by default at boot, like the stock
+      FrameworkResOverlay* RROs and TB711FUBrightnessOverlay.
+      priority="9000": the device has no /product/etc/overlay/config/config.xml,
+      so OverlayConfig sorts static overlays by (targetPackage, priority, path).
+      Stock product overlays (Lgsi, priority 2000/3000) and vendor overlays
+      (priority 1/2) are below 9000, so this overlay wins for the resources it
+      defines regardless of partition index order.
+
+      NOTE: a build of this module with isStatic="false" (same package name,
+      same versionCode) is installed on the device for runtime verification
+      without flashing.  If both a /data/app (mutable) copy and the static
+      /product/overlay copy exist, the /data/app copy takes precedence; run
+      `adb uninstall com.lenovo.tb711fu.corneroverlay` after flashing a build
+      that contains the static overlay so the product copy becomes active.
+    -->
+    <overlay
+        android:targetPackage="android"
+        android:priority="9000"
+        android:isStatic="true" />
+
+    <application android:hasCode="false" />
+</manifest>

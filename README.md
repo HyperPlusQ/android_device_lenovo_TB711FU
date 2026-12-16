@@ -1,0 +1,116 @@
+# Lenovo Legion Y900 11 (TB711FU / beryl) — LineageOS 24.0 device tree
+
+社区移植的 Lenovo Legion Y900 11（TB711FU，代号 beryl）LineageOS 24.0（Android 17）设备树：含内核预编译仓库引用、设置拓展应用（LED 灯效 / 杜比音效 / 屏幕刷新率）、自动亮度与屏幕圆角 RRO 覆盖层，以及 bring-up 工具。
+
+> 非官方、非 Lenovo / LineageOS 官方项目；第三方社区移植。刷机有风险，请自行评估并自担。SELinux 当前为 permissive（bring-up 阶段）。
+
+---
+
+## 设备规格
+
+| 项目 | 规格 |
+|---|---|
+| 型号 | Lenovo Legion Y900 11（TB711FU，代号 beryl，Wi-Fi 版） |
+| 屏幕 | 11.1" 3:2 IPS，3840×2560（自然竖屏 2560×3840），144Hz，400dpi |
+| SoC | MediaTek Dimensity 9500s（MT6991） |
+| GPU | Mali（vulkan.mali） |
+| 内存 / 存储 | 8/12GB RAM；128/256/512GB UFS + microSD |
+| 电池 / 音频 | 11000mAh、68W；USB-C 3.2；4 扬声器；Dolby Atmos；后置 RGB 灯带（aw22xxx_led） |
+| 内核 | 6.6.118-android15-8 GKI（boot v4 / vendor_boot v4，4K page） |
+| 原厂系统 | ZUXOS 2.5.11.118（Android 17 / SDK 37，user 构建）；Virtual A/B（super 23GiB、7 个逻辑分区）、erofs |
+
+## 当前状态（2026-12-16）
+
+**可开机运行**，采用 T4 组合（原生 vendor 侧 + 本树 system 侧）：
+
+- bootloader 阶段：原厂 `boot` / `init_boot` / `vendor_boot` / `dtbo` + 本树生成的 `vbmeta` / `vbmeta_system` / `vbmeta_vendor`（flags=3）
+- fastbootd 阶段：本树 `system` / `system_ext` / `product` + 原厂 `vendor` / `vendor_dlkm` / `system_dlkm` / `odm_dlkm`
+
+已工作：进入 LineageOS 24.0 桌面；ADB（普通 + userdebug 的 `adb root`）；Wi-Fi / 蓝牙 / 144Hz 显示 / 触摸 / 音频 / 相机（厂商 HAL）/ 传感器 / 电池充电 / 存储 / USB / 手势导航；以及本树的设置拓展：
+
+| 扩展 | 位置 | 说明（详见各自 README） |
+|---|---|---|
+| LED 灯效 | `ledcontrol/`、`sepolicy_ext/` | `com.lenovo.ledcontrol` 设置应用 + system_server 桥（ILedEffect）：6 类触发器（手动 / 音乐律动 / 应用状态 / 通知 / 充电 / 常亮）、14 种样式、颜色/亮度/方向/速度；原生 Settings 风格页面（设置 → 系统 → LED 灯效）；常驻引擎服务、无桌面图标/通知 |
+| 杜比音效 | `dolby/`、`sepolicy_ext/` | `com.lenovo.dolbysettings` 设置应用（设置 → 提示音和振动 → 杜比音效）+ system_server 桥：总开关、5 场景模式、GEQ 5 段 / 智能均衡 / 音效强度 / 对白增强、扬声器/耳机分组、游戏 tuning；`dolby_policy_setup` 在开机时把 stereo 音频策略 bind-mount 到 `/vendor/etc` |
+| 屏幕刷新率 | `refreshcontrol/` | `com.lenovo.refreshcontrol` 设置页（设置 → 显示 → 屏幕刷新率）：自动 / 144Hz / 120Hz / 60Hz（写 `Settings.System` 的 `min_refresh_rate`+`peak_refresh_rate`；“锁死”语义；自动=删除两键=原厂行为） |
+| 自动亮度曲线 | `rro/TB711FUBrightnessOverlay/` | 设置风格 RRO：补回 18 档 lux / 19 值、去抖 600/1000ms、采样 100ms、ramp 120、Dim 0.10 |
+| 圆角覆盖层 | `rro/TB711FUCornerOverlay/`、`cornertest/` | 14dp（35px @400dpi）屏幕圆角 overlay；`cornertest` 可调半径圆角测试应用 |
+| 144Hz SF 调参 | （frameworks/native 补丁，不在本树） | `debug.sf.high_refresh_sf_vsyncs` 旋钮（默认 0=原厂行为；144Hz 下 SF work duration 调参，缓解开关应用动画掉的帧） |
+| 最近任务隐藏规则 | 三个拓展 manifest | 拓展 Activity 带 `android:excludeFromRecents="true"`；从设置入口打开时属于 Settings 任务（最近任务卡片=“设置”），独立启动不出现于最近任务 |
+| GApps 集成钩子 | `gapps.mk`、`device.mk` | 默认不含 GApps；放入 `gapps/` 载荷（MindTheGapps 17.0.0-arm64）后自动编入 |
+
+**已知限制**
+
+- SELinux permissive（bring-up 阶段；本探索未实现 enforcing）。
+- 本树内 `prebuilt/`、`modules/`、`ramdisk-root/` 等为原厂/构建快照；**vendor 分区不在本树**（自建 vendor 是骨架，仅作占位；正常启动使用原厂 vendor / vendor_dlkm / system_dlkm / odm_dlkm）。
+- 原厂固件本身无 GNSS 用户态、无 NFC / 指纹 / 蜂窝；KernelSU 未默认启用（见下）。
+- 构建默认为 `test-keys`：首次开机 Lineage Trust 会提示“此版本已使用公钥签名”；可 `adb shell settings --lineage put secure trust_warnings 1` 清除（或 设置 → 安全与隐私 → 信任 → 关闭“编译签名”）。
+- 24.2（LineageOS 24.2）迁移未做：上游 `lineage-24.2` 分支尚在 rebase 阶段，本树基于 24.0。
+- 开启“保持数据”刷机（不 `fastboot -w`）仅在 UI/应用层验证；换系统建议格式化数据。
+
+## 仓库结构
+
+```
+device/lenovo/TB711FU/          # 本仓库根 = 此目录
+kernel/lenovo/mt6991-prebuilt/  # 独立仓库：Image.lz4 / dtbo.img / dtb.img（仅预编译，见其 README.txt）
+tools/                          # 辅助脚本：dump-device-info.bat、parse-images.js（在本仓库 tools/）
+```
+
+本仓库按设备树发布（根目录 = `device/lenovo/TB711FU`）；内核预编译见独立仓库 `android_kernel_lenovo_mt6991-prebuilt`（MTK 无公开内核源码，预编译提取方法见其 `README.txt`）。
+
+### local_manifest 片段
+
+```xml
+<project path="device/lenovo/TB711FU" name="HyperPlusQ/android_device_lenovo_TB711FU" revision="lineage-24.0" />
+<project path="kernel/lenovo/mt6991-prebuilt" name="HyperPlusQ/android_kernel_lenovo_mt6991-prebuilt" revision="lineage-24.0" />
+```
+
+## 构建
+
+环境：Linux 文件系统上的 LineageOS 24.0（Android 17）源码树（勿在 `/mnt/*` 等 Windows 挂载盘构建）；JDK/工具链随 AOSP。
+
+```bash
+repo init -u https://github.com/LineageOS/android.git -b lineage-24.0
+# 按上方 local_manifest 配置并 repo sync
+source build/envsetup.sh
+breakfast TB711FU          # = lunch lineage_TB711FU-userdebug（见 AndroidProducts.mk）
+m systemimage systemextimage productimage
+```
+
+- 产物：`out/target/product/TB711FU/{system,system_ext,product}.img`、`vbmeta*.img`（AVB：`BOARD_AVB_ENABLE=true`、`--flags 3`；vbmeta 会按本次镜像生成）。
+- 改动镜像后务必让 vbmeta 与镜像配套：完整 `m`，或目标 `m out/target/product/TB711FU/vbmeta.img out/target/product/TB711FU/vbmeta_system.img out/target/product/TB711FU/vbmeta_vendor.img`（会连带重建各镜像）。
+- soong 构建内存较大：可用 `GOMEMLIMIT=22GiB`（或依据机器内存调整）限制 Go 运行时内存；构建耗时长（全量 clean 约 1 小时+；增量单模块数分钟）。
+- **GApps（可选）**：本仓库不含 GApps 载荷。将 MindTheGapps 17.0.0-arm64 解包后按 `gapps.mk` 期望的 `gapps/` 结构放入（`gapps/Android.bp` + `gapps/files/{product,system_ext}/...`）即自动编入（`device.mk` 以 wildcard 判断）；不放则跳过、构建不含 GApps。
+- 签名：默认 test-keys；如需 release-keys 自行配置 `vendor/lineage-priv` 私钥（不随本仓库提供）。
+
+## 刷机（简述）
+
+本设备为 Virtual A/B + erofs；刷入需保持原厂镜像的 vendor 侧与 bootloader 阶段项：
+
+1. **bootloader 阶段**（`fastboot`）：`init_boot`（原厂）、`dtbo`（原厂）、`vbmeta`、`vbmeta_system`、`vbmeta_vendor`（本树生成，flags=3）
+2. **fastbootd 阶段**（`fastboot reboot fastboot` → `is-userspace:yes`）：`boot`（原厂）、`vendor_boot`（原厂）、`vendor`（原厂）、`vendor_dlkm`（原厂）、`system_dlkm`（原厂）、`odm_dlkm`（原厂）、`system`、`system_ext`、`product`（本树）
+3. 首次安装建议 `fastboot -w`；重启后首次开机约 1–3 分钟。
+
+> - `fastboot reboot fastboot` 报 “Failed to boot into userspace fastboot”、刷 vbmeta 时 “Fetching super … unknown command” 均为无害噪声（随后会进入 fastbootd）。
+> - 刷 vendor 等大镜像（约 50 秒）时勿按电源键/音量键（fastbootd 下电源键会重启导致中断）；中断后重跑即可（幂等）。
+> - `vendor` 等原厂镜像来自官方 ZUXOS 2.5.11.118 固件（本仓库不分发镜像）。
+
+## 扩展模块 / 编译开关
+
+| 模块 | 目录 | 说明 |
+|---|---|---|
+| LedControl | `ledcontrol/` | LED 灯效设置应用；`device.mk` 的 wildcard 守卫 + privapp allowlist；`ledcontrol/README.md` |
+| DolbySettings | `dolby/` | 杜比音效设置应用 + `dolby_policy_setup` 辅助程序；`dolby/README.md` |
+| RefreshControl | `refreshcontrol/` | 屏幕刷新率设置页；`refreshcontrol/README.md` |
+| CornerTest | `cornertest/` | 圆角测量应用（辅助，可移除） |
+| 亮度 RRO | `rro/TB711FUBrightnessOverlay/` | 自动亮度曲线 overlay |
+| 圆角 overlay | `rro/TB711FUCornerOverlay/` | 14dp 屏幕圆角 overlay |
+| KernelSU（opt-in） | `kernelsu.mk` | `TARGET_KERNELSU=true` 时换入 `kernel/lenovo/mt6991-prebuilt/Image-ksu` 并内置 manager APK（默认关；KMI 须为 android15-8；LKM 方案不可用，可用 manager 的“选择并修补”打原厂 boot.img） |
+
+## 致谢 / 许可
+
+- 基于 AOSP 与 LineageOS（Apache-2.0）构建系统、模板与外壳。
+- 原厂/第三方预编译物（kernel `Image.lz4`、`dtb.img`、`dtbo.img`、`modules/`、`prebuilt/`、`ramdisk-root/` 快照等）版权归 Lenovo、MediaTek、Dolby 等原厂/第三方所有，取自官方 ZUXOS 固件，仅供互操作与个人移植使用；内核源码依 GPL 可向 Lenovo 索取。
+- MindTheGapps 不随本仓库分发（见其官方仓库 MindTheGapps/17.0.0-arm64）。
+- 本设备树（配置、makefile、Java/C 源码与文档）采用 Apache-2.0 许可，见 `LICENSE`。
+- 刷机、解锁 bootloader、AVB（verified boot orange）等风险与后果自负。

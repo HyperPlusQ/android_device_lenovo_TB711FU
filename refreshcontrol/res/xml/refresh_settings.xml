@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    屏幕刷新率设置页偏好树（SettingsLib Expressive 原生控件，与系统设置 / DolbySettings 同款）：
+      - PreferenceCategory「刷新率」+ 4 个 CheckBoxPreference 单选卡片行：
+        自动（默认）/ 144Hz / 120Hz / 60Hz，每项一句简述。
+      - 单选状态不持久化到 SharedPreferences（persistent=false），而是由 RefreshSettingsFragment
+        直接读写 Settings.System 的 min_refresh_rate / peak_refresh_rate，并在 onResume / 写入后
+        读回当前值决定选中项（两键未设置或不是「124/120/60 三档之一且 min==peak」时选中「自动」）。
+    偏好 key 由 RefreshSettingsFragment 绑定：refresh_auto / refresh_144 / refresh_120 / refresh_60。
+-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        android:key="cat_refresh"
+        android:title="@string/section_refresh">
+
+        <CheckBoxPreference
+            android:key="refresh_auto"
+            android:persistent="false"
+            android:summary="@string/refresh_auto_summary"
+            android:title="@string/refresh_auto_title" />
+
+        <CheckBoxPreference
+            android:key="refresh_144"
+            android:persistent="false"
+            android:summary="@string/refresh_144_summary"
+            android:title="@string/refresh_144_title" />
+
+        <CheckBoxPreference
+            android:key="refresh_120"
+            android:persistent="false"
+            android:summary="@string/refresh_120_summary"
+            android:title="@string/refresh_120_title" />
+
+        <CheckBoxPreference
+            android:key="refresh_60"
+            android:persistent="false"
+            android:summary="@string/refresh_60_summary"
+            android:title="@string/refresh_60_title" />
+
+    </PreferenceCategory>
+</PreferenceScreen>

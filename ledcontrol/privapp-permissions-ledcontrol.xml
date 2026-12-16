@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 特权应用 com.lenovo.ledcontrol 的权限白名单（安装到 system_ext/etc/permissions/）。
+     只需列出 signature|privileged 权限；signature|recents（MANAGE_ACTIVITY_TASKS）
+     与 normal 权限不在此列，由平台签名/安装即授予。 -->
+<permissions>
+    <privapp-permissions package="com.lenovo.ledcontrol">
+        <!-- 调用 android.os.LedEffectManager（led_effect 系统桥接） -->
+        <permission name="android.permission.CONTROL_LED_EFFECT" />
+        <!-- ActivityTaskManager.getTasks(1) 读取当前前台应用（应用状态触发器） -->
+        <permission name="android.permission.REAL_GET_TASKS" />
+    </privapp-permissions>
+</permissions>

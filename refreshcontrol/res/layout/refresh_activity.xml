@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    屏幕刷新率设置页容器：CollapsingToolbarBaseActivity 会把本布局 inflate 到 content_frame 里，
+    偏好列表由 RefreshSettingsFragment 放入 refresh_content（与 LedControl / DolbySettings 的
+    led_activity.xml / dolby_activity.xml 一致）。
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/refresh_content"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" />
