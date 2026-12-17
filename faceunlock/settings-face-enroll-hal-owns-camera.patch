@@ -1,0 +1,32 @@
+From: face unlock fix (2026-12-17) — TB711FU / Lenovo Legion Y900 11
+Subject: [PATCH] Settings: enable HAL-owned camera preview for face enrollment
+
+Root cause of "无法注册面孔 / 无法注册人脸":
+  With config_face_enroll_hal_owns_camera=false, Settings' FaceEnrollPreviewFragment
+  opens the front camera itself for the enrollment preview while the MTK/ArcSoft
+  face HAL (android.hardware.biometrics.face@4.0-service.face) also opens the camera
+  for its own preview/processing. CameraService evicts the conflicting client
+  ("evicting conflicting client for camera ID 1"), the HAL's createDefaultRequest
+  fails (-38 / camera start failed -10008) and FaceEnrollClient reports error.
+
+Fix: let the HAL own the camera and render the preview; Settings passes its
+SurfaceView surface to the HAL via FaceEnrollOptions.surfacePreview
+(AIDL v4+ enrollWithOptions). Verified on device: enrollment succeeds (10.1 s)
+and lock-screen face unlock succeeds (1.4-2.0 s, twice).
+
+Apply to: packages/apps/Settings (lineage-24.0)
+  git apply settings-face-enroll-hal-owns-camera.patch
+
+diff --git a/res/values/lineage_config.xml b/res/values/lineage_config.xml
+index c6aaf2d2556..be9a6ff873f 100644
+--- a/res/values/lineage_config.xml
++++ b/res/values/lineage_config.xml
+@@ -39,7 +39,7 @@
+     <bool name="config_show_min_refresh_rate_switch">false</bool>
+ 
+     <!-- Whether Settings should open a separate camera preview during face enrollment -->
+-    <bool name="config_face_enroll_hal_owns_camera">false</bool>
++    <bool name="config_face_enroll_hal_owns_camera">true</bool>
+ 
+     <!-- HAL-owned face preview size, must match a supported camera size -->
+     <integer name="face_preview_width">1080</integer>

@@ -34,6 +34,7 @@
 | 杜比音效 | `dolby/`、`sepolicy_ext/` | `com.lenovo.dolbysettings` 设置应用（设置 → 提示音和振动 → 杜比音效）+ system_server 桥：总开关、5 场景模式、GEQ 5 段 / 智能均衡 / 音效强度 / 对白增强、扬声器/耳机分组、游戏 tuning；开机 early-boot 由 init 将 stereo 音频策略 bind-mount 到 `/vendor/etc`（无自建 SELinux 域） |
 | 屏幕刷新率 | `refreshcontrol/` | `com.lenovo.refreshcontrol` 设置页（设置 → 显示 → 屏幕刷新率）：自动 / 144Hz / 120Hz / 60Hz（写 `Settings.System` 的 `min_refresh_rate`+`peak_refresh_rate`；“锁死”语义；自动=删除两键=原厂行为） |
 | 平行视窗 / 强制横屏 | `parallelview/`、`frameworks-base-parallel-view.patch` | `com.lenovo.parallelview` 设置页（设置 → 显示 → 其他显示控件 → 平行视窗）：逐应用三模式——**应用原生**（默认）/ **强制横屏**（仅设备横屏时强制横屏）/ **平行视窗**（同应用双栏：竖屏保持原生、首次进入先全宽再拆两栏、右栏内继续导航留在右栏；等分、左→右、`FINISH_NEVER`）；数据 `Settings.Secure.parallel_view_modes`。基于 Activity Embedding 引擎（app 进程 Jetpack `SplitController`）+ `parallelview/frameworks-base-parallel-view.patch` 框架补丁 |
+| 人脸解锁（系统） | `faceunlock/`、`packages/apps/Settings` 补丁 | 设置 → 安全与隐私 → 设备解锁 → 人脸解锁（录入 + 锁屏人脸解锁）；修复录入时 Settings 预览相机与 MTK/ArcSoft face HAL 抢相机的冲突（`config_face_enroll_hal_owns_camera=false→true`，HAL 自管相机预览，`enrollWithOptions` 传 Surface）；需先设锁屏密码；实测录入 10.1s、锁屏解锁 1.4–2.0s（2026-12-18）。补丁 `faceunlock/settings-face-enroll-hal-owns-camera.patch` |
 | 自动亮度曲线 | `rro/TB711FUBrightnessOverlay/` | 设置风格 RRO：补回 18 档 lux / 19 值、去抖 600/1000ms、采样 100ms、ramp 120、Dim 0.10 |
 | 圆角覆盖层 | `rro/TB711FUCornerOverlay/`、`cornertest/` | 14dp（35px @400dpi）屏幕圆角 overlay；`cornertest` 可调半径圆角测试应用 |
 | 144Hz SF 调参 | （frameworks/native 补丁，不在本树） | `debug.sf.high_refresh_sf_vsyncs` 旋钮（默认 0=原厂行为；144Hz 下 SF work duration 调参，缓解开关应用动画掉的帧） |
@@ -114,6 +115,7 @@ m systemimage systemextimage productimage
 | RefreshControl | `refreshcontrol/` | 屏幕刷新率设置页；`refreshcontrol/README.md` |
 | ParallelView | `parallelview/` | 平行视窗 / 强制横屏设置应用（`com.lenovo.parallelview`，system_ext/priv-app）；框架补丁 `parallelview/frameworks-base-parallel-view.patch`（`frameworks/base`：ActivityThread / SplitController / ActivityRecord / DisplayRotation + 2 新文件，+56 行）；`parallelview/README.md` |
 | ParallelTest | `paralleltest/` | 验收用测试应用（不进镜像，`adb install -r`；含固定竖屏页 `PortraitLockActivity` 与多级子页 Second/Third/Detail）；`paralleltest/README.md` |
+| 人脸解锁补丁 | `faceunlock/` | Settings 1 行补丁（`config_face_enroll_hal_owns_camera` false→true，HAL 自管相机预览）+ 说明；`faceunlock/README.md` |
 | CornerTest | `cornertest/` | 圆角测量应用（辅助，可移除） |
 | 亮度 RRO | `rro/TB711FUBrightnessOverlay/` | 自动亮度曲线 overlay |
 | 圆角 overlay | `rro/TB711FUCornerOverlay/` | 14dp 屏幕圆角 overlay |
