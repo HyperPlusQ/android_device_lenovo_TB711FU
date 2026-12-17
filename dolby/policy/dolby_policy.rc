@@ -1,15 +1,20 @@
-# 开机早期（on early-boot，早于 on boot 的 class_start hal/core）把 /system_ext/etc/dolby/ 下的
+# 开机早期（on early-boot，早于 on boot 的 class_start hal/core）由 init 把 /system_ext/etc/dolby/ 下的
 # 杜比立体声输出策略 bind-mount 到 /vendor/etc 同名文件；仅 overlay 内存视图，不改 /vendor 分区。
 # 安装路径：/system_ext/etc/init/dolby_policy.rc（由 device.mk 的 PRODUCT_COPY_FILES 拷贝）。
-# 运行域：dolby_policy_setup（sepolicy_ext/dolby_policy_setup.te）；oneshot，exit 后 init 继续。
-
-service dolby_policy_setup /system_ext/bin/dolby_policy_setup
-    class core
-    user root
-    group root
-    oneshot
-    disabled
-    seclabel u:r:dolby_policy_setup:s0
+#
+# 为什么用 init 内置 mount 而不是自定义 helper 服务（2026-12-17 SELinux 审计，audit-selinux.md）：
+#   bind mount 需要目标（vendor_configs_file:file）的 mounton；domain.te:2287 的 neverallow 只豁免
+#   -dexopt_chroot_setup -init -overlay_remounter -zygote（{domain -...} {system_file_type vendor_file_type}
+#   :dir_file_class_set mounton）。独立 helper 域（u:r:dolby_policy_setup:s0，system_ext 里的可执行文件）
+#   会触发 6 条 neverallow：mounton / dac_override / dac_read_search / entrypoint / execute / system_file
+#   全权限（构建期靠 SELINUX_IGNORE_NEVERALLOWS 跳过，不干净）。
+#   init 方案只需 sepolicy_ext/dolby_policy.te 的 `allow init vendor_configs_file:file mounton;`：
+#   源/目标路径的 dir search、file getattr/open/read 已由 domain.te:193-194 对所有域放行，
+#   /vendor 路径查找由 init.te 的 r_dir_file(init, vendor_file_type) 覆盖，init 自身也在 neverallow 豁免名单。
+#
+# 语法：mount <fstype> <source> <target> <flags...>（system/core/init/builtins.cpp do_mount：
+# args[1]=type, args[2]=source, args[3]=target, args[4..]=flags；"bind" → MS_BIND；MS_BIND 时 fstype 被内核忽略）。
+# 失败不阻塞开机（do_mount 用 ErrnoErrorIgnoreEnoent；其余错误只记 init 日志）。
 
 on early-boot
-    exec_start dolby_policy_setup
+    mount none /system_ext/etc/dolby/audio_policy_configuration_a2dp_offload_enable_cg_enable.xml /vendor/etc/audio_policy_configuration_a2dp_offload_enable_cg_enable.xml bind

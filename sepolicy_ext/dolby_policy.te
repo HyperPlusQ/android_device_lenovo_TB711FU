@@ -1,0 +1,11 @@
+# 杜比立体声输出策略 bind-mount（/system_ext/etc/init/dolby_policy.rc，on early-boot）：
+#   init 内置 mount 把 /system_ext/etc/dolby/<stereo xml> 绑到 /vendor/etc 同名文件（同一 inode）。
+#
+# 只需要目标文件（vendor_configs_file:file）上的 mounton：
+#   - 源/目标路径的目录 search、文件 getattr/open/read 已由 domain.te:193-194 授予所有域
+#     （allow domain vendor_configs_file:dir r_dir_perms; allow domain vendor_configs_file:file { read open getattr map }）。
+#   - /vendor 路径查找由 init.te:788 的 r_dir_file(init, vendor_file_type) 覆盖。
+#   - init.te:212-222 的 dir mounton 列表不含 vendor_configs_file（且这里需要的是 file 级 mounton）。
+#   - init 自身在 domain.te:2287 的 mounton neverallow 中豁免（-init）；自定义 helper 域则会违反
+#     （mounton + entrypoint/execute/capability 等 6 条，见 flash\tmp\reports\audit-selinux.md）。
+allow init vendor_configs_file:file mounton;

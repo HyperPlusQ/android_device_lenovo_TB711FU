@@ -12,8 +12,9 @@
 #       KernelSU manager APK, version matching the patched kernel driver.
 #
 # Notes:
-# - Bringup runs SELinux permissive, so no KSU sepolicy rules are needed yet.
-#   Before switching to enforcing, add the standard KernelSU sepolicy set.
+# - Boot runs SELinux ENFORCING (stock user-build init; permissive is not possible), and this
+#   device tree ships NO KernelSU sepolicy rules. If you enable KernelSU, add the standard
+#   KernelSU sepolicy set (or expect denials) — see dev-notes/audit-selinux.md.
 # - On-device flow (no rebuild): patch stock boot.img in the manager app,
 #   `fastboot flash boot_<slot> <patched>.img`. See README "KernelSU" section.
 TARGET_KERNELSU ?= false

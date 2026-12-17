@@ -1,6 +1,5 @@
-# 杜比立体声策略 helper：可执行文件
-/system_ext/bin/dolby_policy_setup u:object_r:dolby_policy_setup_exec:s0
-
 # 杜比立体声策略源文件：标成与 /vendor/etc 下目标同名文件相同的 vendor_configs_file，
 # 这样 bind mount 后（同一 inode）音频 HAL / audioserver 读取时仍按原类型放行。
+# bind mount 由 init 在 on early-boot 执行（dolby/policy/dolby_policy.rc 的 mount 内置命令）；
+# 目标文件上的 mounton 权限见 sepolicy_ext/dolby_policy.te。
 /system_ext/etc/dolby(/.*)? u:object_r:vendor_configs_file:s0

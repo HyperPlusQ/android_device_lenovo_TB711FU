@@ -2,7 +2,7 @@
 
 社区移植的 Lenovo Legion Y900 11（TB711FU，代号 beryl）LineageOS 24.0（Android 17）设备树：含内核预编译仓库引用、设置拓展应用（LED 灯效 / 杜比音效 / 屏幕刷新率）、自动亮度与屏幕圆角 RRO 覆盖层，以及 bring-up 工具。
 
-> 非官方、非 Lenovo / LineageOS 官方项目；第三方社区移植。刷机有风险，请自行评估并自担。SELinux 当前为 permissive（bring-up 阶段）。
+> 非官方、非 Lenovo / LineageOS 官方项目；第三方社区移植。刷机有风险，请自行评估并自担。系统 SELinux 为 Enforcing（强制模式，详见下方「SELinux 状态」）。
 
 ---
 
@@ -19,9 +19,9 @@
 | 内核 | 6.6.118-android15-8 GKI（boot v4 / vendor_boot v4，4K page） |
 | 原厂系统 | ZUXOS 2.5.11.118（Android 17 / SDK 37，user 构建）；Virtual A/B（super 23GiB、7 个逻辑分区）、erofs |
 
-## 当前状态（2026-12-16）
+## 当前状态（2026-12-17）
 
-**可开机运行**，采用 T4 组合（原生 vendor 侧 + 本树 system 侧）：
+**可开机运行**（当前版本 24.0-20261217），采用 T4 组合（原生 vendor 侧 + 本树 system 侧）：
 
 - bootloader 阶段：原厂 `boot` / `init_boot` / `vendor_boot` / `dtbo` + 本树生成的 `vbmeta` / `vbmeta_system` / `vbmeta_vendor`（flags=3）
 - fastbootd 阶段：本树 `system` / `system_ext` / `product` + 原厂 `vendor` / `vendor_dlkm` / `system_dlkm` / `odm_dlkm`
@@ -31,7 +31,7 @@
 | 扩展 | 位置 | 说明（详见各自 README） |
 |---|---|---|
 | LED 灯效 | `ledcontrol/`、`sepolicy_ext/` | `com.lenovo.ledcontrol` 设置应用 + system_server 桥（ILedEffect）：6 类触发器（手动 / 音乐律动 / 应用状态 / 通知 / 充电 / 常亮）、14 种样式、颜色/亮度/方向/速度；原生 Settings 风格页面（设置 → 系统 → LED 灯效）；常驻引擎服务、无桌面图标/通知 |
-| 杜比音效 | `dolby/`、`sepolicy_ext/` | `com.lenovo.dolbysettings` 设置应用（设置 → 提示音和振动 → 杜比音效）+ system_server 桥：总开关、5 场景模式、GEQ 5 段 / 智能均衡 / 音效强度 / 对白增强、扬声器/耳机分组、游戏 tuning；`dolby_policy_setup` 在开机时把 stereo 音频策略 bind-mount 到 `/vendor/etc` |
+| 杜比音效 | `dolby/`、`sepolicy_ext/` | `com.lenovo.dolbysettings` 设置应用（设置 → 提示音和振动 → 杜比音效）+ system_server 桥：总开关、5 场景模式、GEQ 5 段 / 智能均衡 / 音效强度 / 对白增强、扬声器/耳机分组、游戏 tuning；开机 early-boot 由 init 将 stereo 音频策略 bind-mount 到 `/vendor/etc`（无自建 SELinux 域） |
 | 屏幕刷新率 | `refreshcontrol/` | `com.lenovo.refreshcontrol` 设置页（设置 → 显示 → 屏幕刷新率）：自动 / 144Hz / 120Hz / 60Hz（写 `Settings.System` 的 `min_refresh_rate`+`peak_refresh_rate`；“锁死”语义；自动=删除两键=原厂行为） |
 | 自动亮度曲线 | `rro/TB711FUBrightnessOverlay/` | 设置风格 RRO：补回 18 档 lux / 19 值、去抖 600/1000ms、采样 100ms、ramp 120、Dim 0.10 |
 | 圆角覆盖层 | `rro/TB711FUCornerOverlay/`、`cornertest/` | 14dp（35px @400dpi）屏幕圆角 overlay；`cornertest` 可调半径圆角测试应用 |
@@ -41,12 +41,20 @@
 
 **已知限制**
 
-- SELinux permissive（bring-up 阶段；本探索未实现 enforcing）。
+- SELinux：Enforcing（强制模式；详见下方「SELinux 状态」）。
 - 本树内 `prebuilt/`、`modules/`、`ramdisk-root/` 等为原厂/构建快照；**vendor 分区不在本树**（自建 vendor 是骨架，仅作占位；正常启动使用原厂 vendor / vendor_dlkm / system_dlkm / odm_dlkm）。
 - 原厂固件本身无 GNSS 用户态、无 NFC / 指纹 / 蜂窝；KernelSU 未默认启用（见下）。
 - 构建默认为 `test-keys`：首次开机 Lineage Trust 会提示“此版本已使用公钥签名”；可 `adb shell settings --lineage put secure trust_warnings 1` 清除（或 设置 → 安全与隐私 → 信任 → 关闭“编译签名”）。
 - 24.2（LineageOS 24.2）迁移未做：上游 `lineage-24.2` 分支尚在 rebase 阶段，本树基于 24.0。
 - 开启“保持数据”刷机（不 `fastboot -w`）仅在 UI/应用层验证；换系统建议格式化数据。
+
+## SELinux 状态（2026-12-17 审计）
+
+- **运行模式：Enforcing**。stock `boot` / `init_boot` 为 user 构建（`ALLOW_PERMISSIVE_SELINUX=0`），permissive 无法启用；bootloader 锁定时也无法注入 `androidboot.selinux=permissive`。
+- **策略来源**：未用 stock 预编译策略。init 在开机时用分片 CIL **回退拼接编译**（plat 202604 + 本树 `system_ext` / `product` + stock `vendor` 202404；`secilc -c 30`）。
+- **neverallow 合规**：本树 `sepolicy_ext/` 自定义规则 **0 违规**（旧 `dolby_policy_setup` 自建 helper 域已于 2026-12-17 移除；bind-mount 改由 init 内置 `mount none <src> <dst> bind` 执行）。`SELINUX_IGNORE_NEVERALLOWS=true` 仅用于跨越 stock vendor(202404) 与 plat(202604) 的 26 条既定差异（stock 同组合亦然，与本树规则无关）。
+- **avc**：Enforcing 运行下本树组件（LED / Dolby / 刷新率 / 亮度）0 条拒绝；第三方 app 读 `/proc`、`/sys` 及 `system_suspend` 读 MTK 平台 wakeup sysfs 的拒绝（225 次，良性，仅影响唤醒统计）不影响功能。
+- 完整审计（32→26 条 neverallow 全表、avc 分类、复现方法、修法）：见 `sepolicy/README.txt`。
 
 ## 仓库结构
 
@@ -100,12 +108,12 @@ m systemimage systemextimage productimage
 | 模块 | 目录 | 说明 |
 |---|---|---|
 | LedControl | `ledcontrol/` | LED 灯效设置应用；`device.mk` 的 wildcard 守卫 + privapp allowlist；`ledcontrol/README.md` |
-| DolbySettings | `dolby/` | 杜比音效设置应用 + `dolby_policy_setup` 辅助程序；`dolby/README.md` |
+| DolbySettings | `dolby/` | 杜比音效设置应用（立体声音频策略由 init 在 early-boot bind-mount）；`dolby/README.md` |
 | RefreshControl | `refreshcontrol/` | 屏幕刷新率设置页；`refreshcontrol/README.md` |
 | CornerTest | `cornertest/` | 圆角测量应用（辅助，可移除） |
 | 亮度 RRO | `rro/TB711FUBrightnessOverlay/` | 自动亮度曲线 overlay |
 | 圆角 overlay | `rro/TB711FUCornerOverlay/` | 14dp 屏幕圆角 overlay |
-| KernelSU（opt-in） | `kernelsu.mk` | `TARGET_KERNELSU=true` 时换入 `kernel/lenovo/mt6991-prebuilt/Image-ksu` 并内置 manager APK（默认关；KMI 须为 android15-8；LKM 方案不可用，可用 manager 的“选择并修补”打原厂 boot.img） |
+| KernelSU（opt-in） | `kernelsu.mk` | `TARGET_KERNELSU=true` 时换入 `kernel/lenovo/mt6991-prebuilt/Image-ksu` 并内置 manager APK（默认关；KMI 须为 android15-8；LKM 方案不可用，可用 manager 的“选择并修补”打原厂 boot.img）；当前为 Enforcing，启用需自行补 KernelSU sepolicy 规则集 |
 
 ## 致谢 / 许可
 

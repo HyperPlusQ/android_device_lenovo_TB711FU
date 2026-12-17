@@ -152,7 +152,7 @@ PRODUCT_COPY_FILES += \
 # Ramdisk /sepolicy for the platform fragment (stock carries a monolithic
 # policy at vendor_boot root; our build only installs one into the recovery
 # fragment). Snapshot of this build's own recovery/root/sepolicy
-# (self-consistent with our split policy; bringup is permissive).
+# (self-consistent with our split policy; boot is SELinux enforcing).
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/ramdisk-root/sepolicy:$(TARGET_COPY_OUT_VENDOR_RAMDISK)/sepolicy
 # Recovery fragment of vendor_boot. The sanctioned path for the recovery
@@ -303,10 +303,11 @@ PRODUCT_COPY_FILES += \
 endif
 
 # Dolby Atmos control app (source under dolby/, module DolbySettings) + privapp allowlist;
-# boot helper dolby_policy_setup + stereo audio policy it bind-mounts over /vendor/etc
-# (see dev-notes/audit-dolby.md). Guarded by wildcard like ledcontrol.
+# stereo audio policy (bind-mounted over /vendor/etc by init's builtin mount in
+# dolby/policy/dolby_policy.rc; rule in sepolicy_ext/dolby_policy.te). See
+# dev-notes/audit-dolby.md and audit-selinux.md. Guarded by wildcard like ledcontrol.
 ifneq ($(wildcard $(LOCAL_PATH)/dolby/Android.bp),)
-PRODUCT_PACKAGES += DolbySettings dolby_policy_setup
+PRODUCT_PACKAGES += DolbySettings
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/dolby/privapp-permissions-dolbysettings.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-dolbysettings.xml \
     $(LOCAL_PATH)/dolby/policy/dolby_policy.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/dolby_policy.rc \

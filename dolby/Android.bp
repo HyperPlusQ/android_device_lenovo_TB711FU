@@ -4,11 +4,10 @@
 // type=fa81dbde-588b-11ed-9b6a-0242ac120002 / uuid=9d4921da-8225-4f29-aefa-39537a04bcaa），
 // 通过 android.media.audiofx.AudioEffect#setParameter/getParameter 控制杜比开关、场景与参数。
 //
-// 同一 Android.bp 里还有开机杜比立体声输出策略 helper：
-//   dolby_policy_setup（/system/bin/dolby_policy_setup）由 /system_ext/etc/init/dolby_policy.rc
-//   在 on early-boot 时以 root 运行，把 /system_ext/etc/dolby/ 下的 stereo 音频策略
-//   bind-mount 覆盖到 /vendor/etc/audio_policy_configuration_a2dp_offload_enable_cg_enable.xml，
-//   使 DAP（仅接受 stereo 输入）能在 stock MTK 音频 HAL + 我们的 Lineage audioserver 上初始化。
+// 开机杜比立体声输出策略：stereo 音频策略由 init 在 on early-boot 用内置 mount 命令
+// bind-mount 覆盖到 /vendor/etc/audio_policy_configuration_a2dp_offload_enable_cg_enable.xml
+// （dolby/policy/dolby_policy.rc + sepolicy_ext/dolby_policy.te；不再有独立 helper 可执行文件），
+// 使 DAP（仅接受 stereo 输入）能在 stock MTK 音频 HAL + 我们的 Lineage audioserver 上初始化。
 //
 android_app {
     name: "DolbySettings",
@@ -58,14 +57,4 @@ android_app {
     optimize: {
         enabled: false,
     },
-}
-
-// 开机杜比立体声音频策略 bind-mount helper（安装到 /system/bin/dolby_policy_setup）。
-cc_binary {
-    name: "dolby_policy_setup",
-    srcs: ["helper/dolby_policy_setup.c"],
-    cflags: ["-Wall", "-Werror", "-Wno-unused-parameter"],
-    stl: "none",
-    // 安装到 /system_ext/bin（只随 system_ext 镜像发布；system 分区无需重刷）
-    system_ext_specific: true,
 }
