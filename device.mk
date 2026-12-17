@@ -314,6 +314,16 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/dolby/policy/audio_policy_configuration_a2dp_offload_enable_cg_enable.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/dolby/audio_policy_configuration_a2dp_offload_enable_cg_enable.xml
 endif
 
+# 平行视窗 / 强制横屏 模式设置 app (source under parallelview/, module ParallelView) + privapp allowlist.
+# Writes Settings.Secure "parallel_view_modes" (pkg=mode;...); framework side
+# (ParallelViewConfig / ActivityRecord / ActivityThread / Jetpack SplitController) consumes it.
+# Entry in Settings → Display → 「平行视窗」 (DisplaySettings). Guarded by wildcard like ledcontrol.
+ifneq ($(wildcard $(LOCAL_PATH)/parallelview/Android.bp),)
+PRODUCT_PACKAGES += ParallelView
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/parallelview/privapp-permissions-parallelview.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-parallelview.xml
+endif
+
 # Soong namespaces
 PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH)

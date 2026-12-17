@@ -1,6 +1,6 @@
-# 杜比音效（com.lenovo.dolbysettings + dolby_policy_setup）
+# 杜比音效（com.lenovo.dolbysettings）
 
-LineageOS 24.2 / Android 17（Lenovo Legion Y900 11，TB711FU）的 system_ext 特权应用 + 开机音频策略 helper：
+LineageOS 24.2 / Android 17（Lenovo Legion Y900 11，TB711FU）的 system_ext 特权应用 + 开机音频策略 bind-mount（由 init 内置 mount 执行）：
 **杜比音效** 控制界面（开关 / 5 种场景模式 / 自定义：输出设备分组 + 均衡器 + 智能均衡 + 音效强度 + 对白增强），
 直接驱动 stock vendor 的杜比 DAP 效果（`libswdapaidl.so`，type `fa81dbde-588b-11ed-9b6a-0242ac120002` /
 uuid `9d4921da-8225-4f29-aefa-39537a04bcaa`）；入口在系统设置 →「提示音和振动 → 杜比音效」
@@ -35,8 +35,11 @@ m08245 用户反馈：杜比设置页对齐原生 Settings 参考截图；「扬
    （`Input channel configuration 0x33 is not supported`，-22）。stock ZUXOS 能跑是因为其 audioserver/audioflinger 带
    Lenovo/MTK 的 `EffectDapController` 补丁，我们的 Lineage audioserver 没有。
    落地方案：**开机 early-boot 把 stereo 版音频策略 bind-mount 覆盖到 `/vendor/etc` 同名文件**（不改 `/vendor` 分区；
-   重启即恢复原样）。源文件在 `/system_ext/etc/dolby/`，helper 为 `/system_ext/bin/dolby_policy_setup`，
-   由 `/system_ext/etc/init/dolby_policy.rc` 在 `on early-boot` 触发（早于 `on boot` 的 `class_start hal/core`）。
+   重启即恢复原样）。源文件在 `/system_ext/etc/dolby/`，由 `/system_ext/etc/init/dolby_policy.rc` 在 `on early-boot`
+   用 init 内置 `mount none <src> <dst> bind` 完成（早于 `on boot` 的 `class_start hal/core`）。
+   2026-12-17 SELinux 审计修订：不再使用独立 helper 服务/域 `dolby_policy_setup`（其规则会违反 6 条 AOSP neverallow），
+   改由 init 执行（init 在 domain.te:2287 的 mounton neverallow 中豁免）；规则只需 `allow init vendor_configs_file:file mounton;`。
+   详见 `dev-notes/audit-selinux.md`。
 3. **持久化/恢复**：`android:persistent="true"` 常驻进程 `DolbyApplication.onCreate` 先 `registerEnv()` 再
    `restoreAsync()`（audioserver 未就绪时每秒重试、最多 20 次）；另有 `DolbyBootReceiver`
    （BOOT_COMPLETED / MY_PACKAGE_REPLACED / USER_UNLOCKED）兜底；设置页 onResume 也调 `ensure()`。
@@ -95,7 +98,7 @@ m08245 用户反馈：杜比设置页对齐原生 Settings 参考截图；「扬
 
 | 文件 | 作用 |
 |---|---|
-| `Android.bp` | `android_app { name: "DolbySettings", platform_apis: true, system_ext_specific: true, certificate: "platform", privileged: true, static_libs: [SettingsLib*, material, androidx.*] }` + `cc_binary { name: "dolby_policy_setup", system_ext_specific: true }` |
+| `Android.bp` | `android_app { name: "DolbySettings", platform_apis: true, system_ext_specific: true, certificate: "platform", privileged: true, static_libs: [SettingsLib*, material, androidx.*] }`（原 `cc_binary dolby_policy_setup` 已于 2026-12-17 审计移除） |
 | `AndroidManifest.xml` | 包 `com.lenovo.dolbysettings`，**versionCode 3 / versionName 2.1**；`android:persistent="true"`，`DolbyApplication`；无 LAUNCHER 入口；`DolbySettingsActivity`（exported，`Theme.SubSettingsBase.Expressive`）；`DolbyBootReceiver`（BOOT_COMPLETED / MY_PACKAGE_REPLACED / USER_UNLOCKED）；权限 `MODIFY_AUDIO_SETTINGS`、`RECEIVE_BOOT_COMPLETED`、`WRITE_SECURE_SETTINGS` |
 | `privapp-permissions-dolbysettings.xml` | allowlist：`WRITE_SECURE_SETTINGS`、`MODIFY_AUDIO_SETTINGS`（安装到 `/system_ext/etc/permissions/`） |
 | `src/.../DolbyState.java` | 持久化模型（`dolby_settings`）：enabled/mode/geq/两组 ieq,deLevel,strength/editGroup；profile 映射；`expandGeq`；`resetCustom`；旧键迁移 |
@@ -109,17 +112,19 @@ m08245 用户反馈：杜比设置页对齐原生 Settings 参考截图；「扬
 | `res/values/strings.xml`、`res/values-zh-rCN/strings.xml` | 默认英文 + 简体中文（key 对齐）：`app_name/page_title/master_*/section_modes/mode_*_title/mode_*_summary/cat_output_*/out_*_title/out_*_summary/out_*_summary_current/cat_eq_*/eq_band_*/cat_ieq_title/ieq_*/cat_effects_title/strength_title/de_title/de_off/reset_*/value_*` |
 | `res/layout/dolby_activity.xml` | `FragmentContainerView`（`@id/main_content`，`android:name` 由 Activity 动态替换） |
 | `res/drawable/ic_dolby.xml` | 应用图标（杜比双 D 造型 vector；Settings 入口另用 `ic_settings_dolby_effect`） |
-| `helper/dolby_policy_setup.c` | 开机 bind-mount helper（`/system_ext/bin/dolby_policy_setup`）：`stat` 源/目标 → `mount(SRC,DST,NULL,MS_BIND,NULL)` → 写 `/dev/kmsg`；缺失时返回 0 不阻塞开机 |
-| `policy/dolby_policy.rc` | `service dolby_policy_setup ... { class core, user root, group root, oneshot, disabled, seclabel u:r:dolby_policy_setup:s0 }`；`on early-boot: exec_start dolby_policy_setup`（安装到 `/system_ext/etc/init/`） |
+| ~~`helper/dolby_policy_setup.c`~~ | 已于 2026-12-17 SELinux 审计移除（独立 helper 域触发 mounton/dac_override/dac_read_search/entrypoint/execute/system_file 全权限 6 条 neverallow；改由 init 内置 mount） |
+| `policy/dolby_policy.rc` | `on early-boot: mount none /system_ext/etc/dolby/audio_policy_configuration_a2dp_offload_enable_cg_enable.xml /vendor/etc/audio_policy_configuration_a2dp_offload_enable_cg_enable.xml bind`（init 内置 mount 命令；安装到 `/system_ext/etc/init/`） |
 | `policy/audio_policy_configuration_a2dp_offload_enable_cg_enable.xml` | stereo 版策略（stock 原文件仅 6 处 `AUDIO_CHANNEL_OUT_QUAD`→`AUDIO_CHANNEL_OUT_STEREO`；安装到 `/system_ext/etc/dolby/`） |
 
 sepolicy（`device/lenovo/TB711FU/sepolicy_ext/`，随 `SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS` 编译进 `system_ext_sepolicy.cil`）：
-`dolby_policy_setup.te`（域/exec 类型/`init_daemon_domain`；`sys_admin dac_override dac_read_search`；kmsg；system_file 读执行；
-vendor_configs_file 读 + mounton）+ `file_contexts`（`/system_ext/bin/dolby_policy_setup → dolby_policy_setup_exec`；
-`/system_ext/etc/dolby(/.*)? → vendor_configs_file`）。详见 `audit-dolby.md` §4/§5.2。
+`dolby_policy.te`（`allow init vendor_configs_file:file mounton;`；init 在 domain.te:2287 的 mounton neverallow 中豁免，
+源/目标路径的 dir search + file getattr/open/read 由 domain.te:193-194 对所有域放行，/vendor 路径查找由 init.te:788 的
+`r_dir_file(init, vendor_file_type)` 覆盖）+ `file_contexts`（`/system_ext/etc/dolby(/.*)? → vendor_configs_file`）。
+**不再有 `dolby_policy_setup` 域/exec 类型**（2026-12-17 SELinux 审计：原 `dolby_policy_setup.te` 已删除；规则/证据见
+`dev-notes/audit-selinux.md`；历史版本见 `audit-dolby.md` §4/§5.2）。
 
 集成（`device/lenovo/TB711FU/device.mk`，`ifneq ($(wildcard $(LOCAL_PATH)/dolby/Android.bp),)` 守卫）：
-`PRODUCT_PACKAGES += DolbySettings dolby_policy_setup`；`PRODUCT_COPY_FILES`：privapp 权限、`dolby_policy.rc`、stereo 策略 xml。
+`PRODUCT_PACKAGES += DolbySettings`（`dolby_policy_setup` 已移除）；`PRODUCT_COPY_FILES`：privapp 权限、`dolby_policy.rc`、stereo 策略 xml。
 
 Settings 入口（`packages/apps/Settings`，与 LED 入口并列、互不冲突）：
 `res/xml/sound_settings.xml`（`UntitledPreferenceCategory` order -200 → `dolby_effect_settings`）；
@@ -174,8 +179,9 @@ m DolbySettings -j16          # APK-only（v4，约 2–3 分钟；若 soong glo
 ```
 
 - 产物：`out/target/product/TB711FU/system_ext/priv-app/DolbySettings/DolbySettings.apk`（v4：versionCode 3/2.1）、
-  `system_ext/bin/dolby_policy_setup`、`system_ext/etc/init/dolby_policy.rc`、`system_ext/etc/dolby/…stereo.xml`、
+  `system_ext/etc/init/dolby_policy.rc`、`system_ext/etc/dolby/…stereo.xml`、
   `system_ext/etc/permissions/privapp-permissions-dolbysettings.xml`；sepolicy 编进 `system_ext_sepolicy.cil`。
+  （`system_ext/bin/dolby_policy_setup` 自 2026-12-17 审计后不再生成。）
 - 只涉及 `system_ext`；`/vendor`、`/system` 不变。APK-only 验证：`adb root; adb remount;` push 到
   `/system_ext/priv-app/DolbySettings/DolbySettings.apk` → `kill -9 <pid>`（persistent 自动重启）或重启；
   验证后 `adb unroot`/清 overlay（`adb remount` 的 overlay 在重启后自动清除）。

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 简体中文（默认英文在 values/strings.xml）。 -->
+<resources>
+    <string name="app_name">平行视窗</string>
+
+    <!-- 顶部说明 -->
+    <string name="intro_title">关于平行视窗</string>
+    <string name="intro_summary">为单个应用选择显示方式。默认全部应用为「应用原生」，修改后重新打开应用生效。</string>
+
+    <!-- 显示模式说明 -->
+    <string name="section_modes">显示模式</string>
+    <string name="mode_native_title">应用原生</string>
+    <string name="mode_native_summary">不做任何改变，应用按自身声明的方式显示。</string>
+    <string name="mode_force_landscape_title">强制横屏</string>
+    <string name="mode_force_landscape_summary">仅当设备处于横屏时，强制应用横屏显示。</string>
+    <string name="mode_parallel_view_title">平行视窗</string>
+    <string name="mode_parallel_view_summary">应用内新页面与上一页左右分栏显示（需应用支持多页面；竖屏时保持原生）。</string>
+
+    <!-- 应用列表 -->
+    <string name="section_apps">应用列表</string>
+    <string name="loading_apps">正在加载应用…</string>
+    <string name="no_apps">未找到可启动的应用</string>
+
+    <!-- 全部恢复原生 -->
+    <string name="reset_all_title">全部恢复原生</string>
+    <string name="reset_all_summary">清除所有应用的单独设置，全部改为「应用原生」</string>
+    <string name="reset_all_message">清除所有应用的单独设置？所有应用都将使用「应用原生」。</string>
+    <string name="reset_all_confirm">恢复</string>
+
+    <!-- 对话框 / 提示 -->
+    <string name="cancel">取消</string>
+    <string name="save_failed">保存失败，请重试</string>
+</resources>

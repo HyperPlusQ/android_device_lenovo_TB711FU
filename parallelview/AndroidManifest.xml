@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    平行视窗设置（com.lenovo.parallelview）—— system_ext 特权应用。
+
+    功能：为每个可启动应用选择显示模式，写入 Settings.Secure 的 parallel_view_modes 键：
+      * 1 = 应用原生（native，默认）：不做任何改变；
+      * 2 = 强制横屏（force-landscape）：仅当设备处于横屏时强制应用横屏显示；
+      * 3 = 平行视窗（parallel-view）：应用内新页面与上一页左右分栏（需应用支持多 Activity 页面，
+          竖屏时保持原生）。
+    值格式：pkg=mode;pkg=mode;（分号分隔、无空格；没有记录的包视为 1）。
+    framework 侧（lead 实现）读取同一个键与格式；修改后重新打开应用生效。
+
+    页面：CollapsingToolbarBaseActivity + SettingsBasePreferenceFragment，主题沿用
+    SettingsLib 的 Theme.SubSettingsBase.Expressive（与系统设置 / RefreshControl / LedControl 一致）。
+
+    常驻方式：无常驻（不设 android:persistent，无 Service / Receiver / 通知）；
+    入口：仅由系统设置（DisplaySettings 的「平行视窗」项，Display → 其他显示控件）显式启动，
+    不提供 LAUNCHER 入口。写入权限为特权白名单授予的 WRITE_SECURE_SETTINGS（写 Secure 设置）。
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.lenovo.parallelview"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <uses-sdk
+        android:minSdkVersion="37"
+        android:targetSdkVersion="37" />
+
+    <!-- 写 Settings.Secure 的 parallel_view_modes 键（signature|privileged）；
+         SettingsProvider 的 mutateSecureSetting 只校验 WRITE_SECURE_SETTINGS。 -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+
+    <!-- 包可见性兜底：查询带 LAUNCHER 入口的应用列表。
+         特权 system_ext 应用通常已可见，此 <queries> 进一步保证 queryIntentActivities 能返回列表
+         （不是危险权限，也不需要 QUERY_ALL_PACKAGES）。 -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:enableOnBackInvokedCallback="true"
+        android:icon="@drawable/ic_parallel_view"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.SubSettingsBase.Expressive">
+
+        <!-- 设置界面：由系统设置（DisplaySettings 的「平行视窗」项）显式启动；不提供 LAUNCHER 入口。 -->
+        <activity
+            android:name=".ParallelViewSettingsActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.SubSettingsBase.Expressive" />
+    </application>
+</manifest>

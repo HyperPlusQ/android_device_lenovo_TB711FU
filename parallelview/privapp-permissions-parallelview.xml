@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    特权权限白名单：com.lenovo.parallelview（平行视窗设置）。
+    仅需 WRITE_SECURE_SETTINGS 写 Settings.Secure 的 parallel_view_modes 键。
+-->
+<permissions>
+    <privapp-permissions package="com.lenovo.parallelview">
+        <permission name="android.permission.WRITE_SECURE_SETTINGS"/>
+    </privapp-permissions>
+</permissions>

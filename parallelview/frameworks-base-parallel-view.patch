@@ -1,0 +1,517 @@
+diff --git a/core/java/android/app/ActivityThread.java b/core/java/android/app/ActivityThread.java
+index b7d9f653023e..8548c2469f58 100644
+--- a/core/java/android/app/ActivityThread.java
++++ b/core/java/android/app/ActivityThread.java
+@@ -233,6 +233,7 @@ import android.view.translation.UiTranslationSpec;
+ import android.webkit.WebView;
+ import android.window.ActivityWindowInfo;
+ import android.window.ITaskFragmentOrganizer;
++import android.window.ParallelViewConfig;
+ import android.window.SizeConfigurationBuckets;
+ import android.window.SplashScreen;
+ import android.window.SplashScreenView;
+@@ -8404,6 +8405,13 @@ public final class ActivityThread extends ClientTransactionHandler
+                 && !Process.isIsolated()) {
+             WindowExtensionsHelper.initEmbedding(app);
+         }
++
++        // Initialize the WindowExtensions embedding engine for applications configured with
++        // the parallel view display mode so the system parallel-view rules are installed.
++        if (!Process.isIsolated() && ParallelViewConfig.getMode(app, app.getPackageName())
++                == ParallelViewConfig.MODE_PARALLEL_VIEW) {
++            WindowExtensionsHelper.initEmbedding(app);
++        }
+     }
+ 
+     private static boolean isVirtualGamepadOverrideAllowed(Application app) {
+diff --git a/core/java/android/window/ParallelViewConfig.java b/core/java/android/window/ParallelViewConfig.java
+new file mode 100644
+index 000000000000..0945f3d8d09e
+--- /dev/null
++++ b/core/java/android/window/ParallelViewConfig.java
+@@ -0,0 +1,142 @@
++/*
++ * Copyright (C) 2026 The LineageOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package android.window;
++
++import android.annotation.NonNull;
++import android.annotation.Nullable;
++import android.content.ContentResolver;
++import android.content.Context;
++import android.os.SystemClock;
++import android.provider.Settings;
++
++import java.util.Collections;
++import java.util.HashMap;
++import java.util.Map;
++
++/**
++ * Per-application display mode configuration for the parallel view feature.
++ *
++ * <p>The modes are stored in {@link Settings.Secure} under {@link #MODES_SETTING} using the
++ * format {@code "package=mode;package=mode;"}. Only applications configured with a mode other
++ * than {@link #MODE_NATIVE} need to be present in the value.
++ *
++ * @hide
++ */
++public final class ParallelViewConfig {
++    /** The application behaves as it requests (default). */
++    public static final int MODE_NATIVE = 1;
++    /**
++     * The application is forced into landscape while the device itself is held in landscape.
++     * While the device is in portrait the application keeps its own orientation behavior.
++     */
++    public static final int MODE_FORCE_LANDSCAPE = 2;
++    /**
++     * The application is shown in two adjacent panes while the device is in landscape (the
++     * activity that opened a new page stays in the left pane and the new page opens in the right
++     * pane, which keeps its own navigation stack). While the device is in portrait the
++     * application keeps its normal full-screen layout.
++     */
++    public static final int MODE_PARALLEL_VIEW = 3;
++
++    /** {@link Settings.Secure} key holding the per-application display modes. */
++    public static final String MODES_SETTING = "parallel_view_modes";
++
++    private static final long CACHE_TTL_MS = 250;
++
++    private static volatile Map<String, Integer> sModes;
++    private static volatile long sModesUpdatedAt;
++
++    private ParallelViewConfig() {
++    }
++
++    /**
++     * Returns the display mode configured for the given package, or {@link #MODE_NATIVE} when
++     * the package is not configured or the setting cannot be read.
++     */
++    public static int getMode(@Nullable Context context, @Nullable String packageName) {
++        if (context == null || packageName == null) {
++            return MODE_NATIVE;
++        }
++        final Integer mode = getModes(context).get(packageName);
++        return mode != null ? mode : MODE_NATIVE;
++    }
++
++    /**
++     * Returns an unmodifiable map of the applications that are configured with a mode other
++     * than {@link #MODE_NATIVE}.
++     */
++    @NonNull
++    public static Map<String, Integer> getModes(@NonNull Context context) {
++        final long now = SystemClock.elapsedRealtime();
++        final Map<String, Integer> cached = sModes;
++        if (cached != null && now - sModesUpdatedAt < CACHE_TTL_MS) {
++            return cached;
++        }
++        final Map<String, Integer> parsed;
++        try {
++            parsed = parseModes(Settings.Secure.getString(
++                    context.getContentResolver(), MODES_SETTING));
++        } catch (RuntimeException e) {
++            // The settings provider may not be available yet; treat as unconfigured.
++            return Collections.emptyMap();
++        }
++        sModes = parsed;
++        sModesUpdatedAt = now;
++        return parsed;
++    }
++
++    /**
++     * Parses a raw {@link #MODES_SETTING} value of the form {@code "pkg=mode;pkg=mode;"}.
++     * Malformed entries and unknown modes are ignored; later entries override earlier ones.
++     */
++    @NonNull
++    public static Map<String, Integer> parseModes(@Nullable String raw) {
++        if (raw == null || raw.isEmpty()) {
++            return Collections.emptyMap();
++        }
++        final Map<String, Integer> modes = new HashMap<>();
++        for (String token : raw.split(";")) {
++            final String entry = token.trim();
++            if (entry.isEmpty()) {
++                continue;
++            }
++            final int separator = entry.indexOf('=');
++            if (separator <= 0 || separator >= entry.length() - 1) {
++                continue;
++            }
++            final String packageName = entry.substring(0, separator).trim();
++            if (packageName.isEmpty()) {
++                continue;
++            }
++            final int mode;
++            try {
++                mode = Integer.parseInt(entry.substring(separator + 1).trim());
++            } catch (NumberFormatException e) {
++                continue;
++            }
++            if (mode < MODE_NATIVE || mode > MODE_PARALLEL_VIEW) {
++                continue;
++            }
++            if (mode == MODE_NATIVE) {
++                modes.remove(packageName);
++            } else {
++                modes.put(packageName, mode);
++            }
++        }
++        return Collections.unmodifiableMap(modes);
++    }
++}
+diff --git a/libs/WindowManager/Jetpack/src/androidx/window/extensions/embedding/ParallelViewEmbeddingRules.java b/libs/WindowManager/Jetpack/src/androidx/window/extensions/embedding/ParallelViewEmbeddingRules.java
+new file mode 100644
+index 000000000000..97caa304be6e
+--- /dev/null
++++ b/libs/WindowManager/Jetpack/src/androidx/window/extensions/embedding/ParallelViewEmbeddingRules.java
+@@ -0,0 +1,235 @@
++/*
++ * Copyright (C) 2026 The LineageOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package androidx.window.extensions.embedding;
++
++import android.app.Activity;
++import android.app.ActivityThread;
++import android.app.Application;
++import android.content.ComponentName;
++import android.content.ContentResolver;
++import android.content.Intent;
++import android.content.pm.ActivityInfo;
++import android.content.pm.ResolveInfo;
++import android.graphics.Rect;
++import android.os.SystemClock;
++import android.provider.Settings;
++import android.util.Pair;
++import android.view.WindowMetrics;
++
++import androidx.annotation.NonNull;
++import androidx.annotation.Nullable;
++import androidx.window.extensions.core.util.function.Predicate;
++
++import java.util.Collections;
++import java.util.HashMap;
++import java.util.Map;
++
++/**
++ * System embedding rule for the parallel view feature.
++ *
++ * <p>When the device is held in landscape, an application that the user configured with the
++ * "parallel view" mode is shown in two adjacent panes: the activity that opened a new page stays
++ * in the primary (left) pane and the new page opens in the secondary (right) pane. Launches from
++ * an activity in the secondary pane stay in the secondary pane (handled in {@link SplitController}),
++ * so the right pane keeps its own navigation stack. While the device is in portrait the parent
++ * window metrics predicate does not match and the engine expands the containers, so the
++ * application keeps its normal full-screen layout.
++ *
++ * <p>The rule is installed by the system when a process starts in parallel view mode (see
++ * {@code ActivityThread#handleBindApplication}) and is kept in addition to any rules the
++ * application itself might set.
++ */
++public final class ParallelViewEmbeddingRules {
++    /** Tag identifying the system parallel-view rule. */
++    public static final String TAG = "parallel_view";
++
++    /** {@code Settings.Secure} key holding the per-application display modes. */
++    public static final String MODES_SETTING = "parallel_view_modes";
++
++    /** Display modes, must match {@code android.window.ParallelViewConfig}. */
++    public static final int MODE_NATIVE = 1;
++    public static final int MODE_FORCE_LANDSCAPE = 2;
++    public static final int MODE_PARALLEL_VIEW = 3;
++
++    private static final long CACHE_TTL_MS = 250;
++
++    private static volatile Map<String, Integer> sModes;
++    private static volatile long sModesUpdatedAt;
++
++    private ParallelViewEmbeddingRules() {
++    }
++
++    /** Returns {@code true} if the given application is configured in parallel view mode. */
++    public static boolean isEnabled(@Nullable Application application) {
++        if (application == null) {
++            return false;
++        }
++        return getMode(application.getContentResolver(), application.getPackageName())
++                == MODE_PARALLEL_VIEW;
++    }
++
++    /** Returns {@code true} if the given rule is the system parallel-view rule. */
++    public static boolean isParallelViewRule(@Nullable SplitRule rule) {
++        return rule != null && TAG.equals(rule.getTag());
++    }
++
++    /**
++     * Creates the system parallel-view rule.
++     *
++     * <p>The rule only matches launches whose primary activity belongs to an application in
++     * parallel view mode and whose target belongs to the same application. It is split only while
++     * the parent window is in landscape; in portrait the parent metrics predicate fails and the
++     * containers expand to full screen.
++     */
++    @NonNull
++    public static SplitPairRule createRule() {
++        final Predicate<Pair<Activity, Activity>> pairPredicate = pair -> {
++            if (pair == null || pair.first == null || pair.second == null) {
++                return false;
++            }
++            final String primaryPackage = pair.first.getPackageName();
++            return isParallelViewMode(primaryPackage)
++                    && primaryPackage.equals(pair.second.getPackageName());
++        };
++        final Predicate<Pair<Activity, Intent>> intentPredicate = pair -> {
++            if (pair == null || pair.first == null || pair.second == null) {
++                return false;
++            }
++            final String primaryPackage = pair.first.getPackageName();
++            return isParallelViewMode(primaryPackage)
++                    && primaryPackage.equals(resolveTargetPackage(pair.second));
++        };
++        final Predicate<WindowMetrics> parentWindowMetricsPredicate = metrics -> {
++            if (metrics == null) {
++                return false;
++            }
++            final Rect bounds = metrics.getBounds();
++            return bounds.width() > bounds.height();
++        };
++        final SplitAttributes splitAttributes = new SplitAttributes.Builder()
++                .setSplitType(SplitAttributes.SplitType.RatioSplitType.splitEqually())
++                .setLayoutDirection(SplitAttributes.LayoutDirection.LEFT_TO_RIGHT)
++                .build();
++        return new SplitPairRule.Builder(pairPredicate, intentPredicate,
++                parentWindowMetricsPredicate)
++                .setDefaultSplitAttributes(splitAttributes)
++                .setFinishPrimaryWithSecondary(SplitRule.FINISH_NEVER)
++                .setFinishSecondaryWithPrimary(SplitRule.FINISH_NEVER)
++                .setShouldClearTop(false)
++                .setTag(TAG)
++                .build();
++    }
++
++    private static boolean isParallelViewMode(@Nullable String packageName) {
++        if (packageName == null) {
++            return false;
++        }
++        final Application application = ActivityThread.currentApplication();
++        if (application == null) {
++            return false;
++        }
++        return getMode(application.getContentResolver(), packageName) == MODE_PARALLEL_VIEW;
++    }
++
++    @Nullable
++    private static String resolveTargetPackage(@NonNull Intent intent) {
++        final ComponentName component = intent.getComponent();
++        if (component != null) {
++            return component.getPackageName();
++        }
++        if (intent.getPackage() != null) {
++            return intent.getPackage();
++        }
++        final Application application = ActivityThread.currentApplication();
++        if (application != null) {
++            try {
++                final ResolveInfo info = application.getPackageManager()
++                        .resolveActivity(intent, 0 /* flags */);
++                if (info != null && info.activityInfo != null) {
++                    return info.activityInfo.packageName;
++                }
++            } catch (RuntimeException ignored) {
++                // Fall through: the target package is unknown.
++            }
++        }
++        return null;
++    }
++
++    private static int getMode(@NonNull ContentResolver resolver, @Nullable String packageName) {
++        if (packageName == null) {
++            return MODE_NATIVE;
++        }
++        final Integer mode = getModes(resolver).get(packageName);
++        return mode != null ? mode : MODE_NATIVE;
++    }
++
++    @NonNull
++    private static Map<String, Integer> getModes(@NonNull ContentResolver resolver) {
++        final long now = SystemClock.elapsedRealtime();
++        final Map<String, Integer> cached = sModes;
++        if (cached != null && now - sModesUpdatedAt < CACHE_TTL_MS) {
++            return cached;
++        }
++        Map<String, Integer> parsed;
++        try {
++            parsed = parseModes(Settings.Secure.getString(resolver, MODES_SETTING));
++        } catch (RuntimeException e) {
++            // The settings provider may not be available yet; treat as unconfigured.
++            parsed = Collections.emptyMap();
++        }
++        sModes = parsed;
++        sModesUpdatedAt = now;
++        return parsed;
++    }
++
++    @NonNull
++    private static Map<String, Integer> parseModes(@Nullable String raw) {
++        if (raw == null || raw.isEmpty()) {
++            return Collections.emptyMap();
++        }
++        final Map<String, Integer> modes = new HashMap<>();
++        for (String token : raw.split(";")) {
++            final String entry = token.trim();
++            if (entry.isEmpty()) {
++                continue;
++            }
++            final int separator = entry.indexOf('=');
++            if (separator <= 0 || separator >= entry.length() - 1) {
++                continue;
++            }
++            final String packageName = entry.substring(0, separator).trim();
++            if (packageName.isEmpty()) {
++                continue;
++            }
++            final int mode;
++            try {
++                mode = Integer.parseInt(entry.substring(separator + 1).trim());
++            } catch (NumberFormatException e) {
++                continue;
++            }
++            if (mode < MODE_NATIVE || mode > MODE_PARALLEL_VIEW) {
++                continue;
++            }
++            if (mode == MODE_NATIVE) {
++                modes.remove(packageName);
++            } else {
++                modes.put(packageName, mode);
++            }
++        }
++        return Collections.unmodifiableMap(modes);
++    }
++}
+diff --git a/libs/WindowManager/Jetpack/src/androidx/window/extensions/embedding/SplitController.java b/libs/WindowManager/Jetpack/src/androidx/window/extensions/embedding/SplitController.java
+index 83d4bab2cf47..390827839c75 100644
+--- a/libs/WindowManager/Jetpack/src/androidx/window/extensions/embedding/SplitController.java
++++ b/libs/WindowManager/Jetpack/src/androidx/window/extensions/embedding/SplitController.java
+@@ -248,6 +248,14 @@ public class SplitController implements JetpackTaskFragmentOrganizer.TaskFragmen
+             setEmbeddingRules(AppCompatEmbeddingRuleController.loadAppCompatRules(application));
+         }
+ 
++        // Install the system parallel-view rule if the application is configured for it.
++        if (ParallelViewEmbeddingRules.isEnabled(application)) {
++            final ArraySet<EmbeddingRule> rules = new ArraySet<>(mSplitRules.size() + 1);
++            rules.addAll(mSplitRules);
++            rules.add(ParallelViewEmbeddingRules.createRule());
++            setEmbeddingRules(rules);
++        }
++
+         synchronized (mLock) {
+             // Abort the restoration if any and the application already has running activities.
+             abortRebuildingTaskContainersIfNeeded(null /* launchingActivity */);
+@@ -1852,6 +1860,16 @@ public class SplitController implements JetpackTaskFragmentOrganizer.TaskFragmen
+             // presentation.
+             return splitContainer.getSecondaryContainer();
+         }
++        if (splitContainer != null && existingContainer == splitContainer.getSecondaryContainer()
++                && ParallelViewEmbeddingRules.isParallelViewRule(splitRule)
++                && canReuseContainer(splitRule, splitContainer.getSplitRule(), taskWindowMetrics,
++                calculatedSplitAttributes, splitContainer.getCurrentSplitAttributes())
++                && mPresenter.expandSplitContainerIfNeeded(wct, splitContainer, primaryActivity,
++                null /* secondaryActivity */, intent) != RESULT_EXPAND_FAILED_NO_TF_INFO) {
++            // Keep secondary-pane navigations in the existing secondary container so the right
++            // pane keeps its own navigation stack.
++            return splitContainer.getSecondaryContainer();
++        }
+         // Create a new TaskFragment to split with the primary activity for the new activity.
+         return mPresenter.createNewSplitWithEmptySideContainer(wct, primaryActivity, intent,
+                 splitRule, calculatedSplitAttributes);
+diff --git a/services/core/java/com/android/server/wm/ActivityRecord.java b/services/core/java/com/android/server/wm/ActivityRecord.java
+index 85e6a3573a25..32a62908fca7 100644
+--- a/services/core/java/com/android/server/wm/ActivityRecord.java
++++ b/services/core/java/com/android/server/wm/ActivityRecord.java
+@@ -313,6 +313,7 @@ import android.view.WindowManager;
+ import android.view.WindowManager.LayoutParams;
+ import android.window.ActivityWindowInfo;
+ import android.window.ITaskFragmentOrganizer;
++import android.window.ParallelViewConfig;
+ import android.window.RemoteTransition;
+ import android.window.SizeConfigurationBuckets;
+ import android.window.SplashScreen;
+@@ -2098,6 +2099,11 @@ final class ActivityRecord extends WindowToken {
+             // WM Extensions disabled.
+             return false;
+         }
++        if (ParallelViewConfig.getMode(mAtmService.mContext, info.packageName)
++                == ParallelViewConfig.MODE_PARALLEL_VIEW) {
++            // The application is configured with the parallel view display mode.
++            return true;
++        }
+         if (ACTIVITY_EMBEDDING_GUARD_WITH_ANDROID_15 && !CompatChanges.isChangeEnabled(
+                 ENABLE_ACTIVITY_EMBEDDING_FOR_ANDROID_15,
+                 info.packageName,
+@@ -7550,6 +7556,13 @@ final class ActivityRecord extends WindowToken {
+         if (isRestrictedFixedOrientation(candidateOrientation)) {
+             candidateOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
+         }
++        if (ParallelViewConfig.getMode(mAtmService.mContext, info.packageName)
++                == ParallelViewConfig.MODE_FORCE_LANDSCAPE
++                && mDisplayContent != null
++                && mDisplayContent.getDisplayRotation().isDeviceOrientationLandscape()) {
++            // Force landscape while the device itself is held in landscape.
++            return ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;
++        }
+         return mAppCompatController.getOrientationPolicy()
+                 .overrideOrientationIfNeeded(candidateOrientation);
+     }
+diff --git a/services/core/java/com/android/server/wm/DisplayRotation.java b/services/core/java/com/android/server/wm/DisplayRotation.java
+index 50e28d52fc31..ab7cfa8ac953 100644
+--- a/services/core/java/com/android/server/wm/DisplayRotation.java
++++ b/services/core/java/com/android/server/wm/DisplayRotation.java
+@@ -1370,6 +1370,23 @@ public class DisplayRotation {
+         return rotation == mPortraitRotation || rotation == mUpsideDownRotation;
+     }
+ 
++    /**
++     * Returns whether the device is currently held in landscape orientation according to the
++     * sensor rotation (or the locked user rotation when rotation is locked).
++     */
++    boolean isDeviceOrientationLandscape() {
++        if (mOrientationListener != null) {
++            final int proposedRotation = mOrientationListener.getProposedRotation();
++            if (proposedRotation >= 0) {
++                if (mUserRotationMode == WindowManagerPolicy.USER_ROTATION_LOCKED) {
++                    return isLandscapeOrSeascape(mUserRotation);
++                }
++                return isLandscapeOrSeascape(proposedRotation);
++            }
++        }
++        return isLandscapeOrSeascape(mRotation);
++    }
++
+     private boolean isValidRotationChoice(final int preferredRotation) {
+         // Determine if the given app orientation is compatible with the provided rotation choice.
+         switch (mCurrentAppOrientation) {

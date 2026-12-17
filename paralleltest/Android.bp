@@ -1,0 +1,28 @@
+//
+// ParallelTest — 平行视窗 / 强制横屏 测试 App（com.lenovo.paralleltest）
+//
+// 自包含纯平台 App（不依赖 AndroidX/Material），只用于验证「平行视窗 + 强制横屏」：
+//   - MainActivity 入口按钮 → Second / Third / Detail / PortraitLock 各页面
+//   - 各页面实时显示：Configuration.orientation、Display.getRotation()、
+//     DisplayMetrics 宽高、窗口 bounds、dp 配置、显示 ID、多窗口状态、包名
+//   - 不设 configChanges，方向/尺寸变化时 Activity 自然重建（便于观察）
+//   - PortraitLockActivity 在 manifest 里锁定 portrait，用于验证强制横屏下的锁定页
+//
+// 不加入 PRODUCT_PACKAGES（不进镜像）；单独 `m ParallelTest` 编译后
+// `adb install -r out/target/product/TB711FU/.../ParallelTest.apk` 安装。
+//
+android_app {
+    name: "ParallelTest",
+
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+
+    platform_apis: true,
+    certificate: "platform",
+
+    // 测试 App 不做 dexpreopt，只保留 APK。
+    optimize: {
+        enabled: false,
+    },
+}

@@ -1,0 +1,59 @@
+//
+// 平行视窗设置 App（com.lenovo.parallelview / ParallelViewSettingsActivity）
+// 构建为 system_ext 特权应用；读写 Settings.Secure 的 parallel_view_modes
+// （framework 侧按 pkg=mode; 的字符串读取每个应用的显示模式：
+//   1=应用原生 native、2=强制横屏 force-landscape、3=平行视窗 parallel-view）。
+//
+// 设置页沿用 LineageParts「旋转设置」/ RefreshControl / DolbySettings / LedControl 的原生实现：
+// CollapsingToolbarBaseActivity + SettingsBasePreferenceFragment + SettingsLib Expressive
+// 偏好控件（PreferenceCategory / Preference），主题为 Theme.SubSettingsBase.Expressive，
+// 风格与系统设置完全一致；模式选择对话框使用 Material 3 Expressive 主题上下文。
+//
+android_app {
+    name: "ParallelView",
+
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+
+    // platform_apis: 使用 @hide 平台 API（Settings.Secure 写 WRITE_SECURE_SETTINGS 校验等）
+    platform_apis: true,
+    // 安装到 system_ext/priv-app
+    system_ext_specific: true,
+    certificate: "platform",
+    privileged: true,
+
+    // SettingsLib Expressive 原生偏好控件 + material + androidx.preference
+    // （与 refreshcontrol / ledcontrol / dolby 保持同一套依赖）。
+    static_libs: [
+        "SettingsLib",
+        "SettingsLibPreference",
+        "SettingsLibSettingsTheme",
+        "SettingsLibMainSwitchPreference",
+        "SettingsLibSliderPreference",
+        "SettingsLibCollapsingToolbarBaseActivity",
+        "com.google.android.material_material",
+        "androidx.activity_activity",
+        "androidx.annotation_annotation",
+        "androidx.annotation_annotation-experimental",
+        "androidx.appcompat_appcompat",
+        "androidx.coordinatorlayout_coordinatorlayout",
+        "androidx.core_core",
+        "androidx.dynamicanimation_dynamicanimation",
+        "androidx.fragment_fragment",
+        "androidx.lifecycle_lifecycle-runtime",
+        "androidx.preference_preference",
+        "androidx.recyclerview_recyclerview",
+        "androidx.resourceinspection_resourceinspection-annotation",
+        "androidx.transition_transition",
+        "androidx.vectordrawable_vectordrawable",
+        "androidx.viewpager2_viewpager2",
+        "androidx.graphics_graphics-shapes",
+        "error_prone_annotations",
+    ],
+
+    // 平台特权应用本身免 dexpreopt（与 AOSP 同类 app 一致），只保留 APK 安装。
+    optimize: {
+        enabled: false,
+    },
+}

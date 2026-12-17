@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English (default). Simplified Chinese lives in values-zh-rCN/strings.xml. -->
+<resources>
+    <string name="app_name">Parallel view</string>
+
+    <!-- Intro / footer note -->
+    <string name="intro_title">About parallel view</string>
+    <string name="intro_summary">Choose how each app is displayed. All apps default to Native. Changes take effect the next time the app is opened.</string>
+
+    <!-- Display-mode descriptions -->
+    <string name="section_modes">Display modes</string>
+    <string name="mode_native_title">Native</string>
+    <string name="mode_native_summary">No change — the app is displayed as it declares itself.</string>
+    <string name="mode_force_landscape_title">Force landscape</string>
+    <string name="mode_force_landscape_summary">When the device is held in landscape, the app is forced to display in landscape.</string>
+    <string name="mode_parallel_view_title">Parallel view</string>
+    <string name="mode_parallel_view_summary">A new page inside the app opens in a left/right split next to the previous page (the app must support multiple pages; portrait stays native).</string>
+
+    <!-- App list -->
+    <string name="section_apps">Apps</string>
+    <string name="loading_apps">Loading apps…</string>
+    <string name="no_apps">No launchable apps found</string>
+
+    <!-- Restore all -->
+    <string name="reset_all_title">Restore all to native</string>
+    <string name="reset_all_summary">Clear every per-app choice and use Native for all apps</string>
+    <string name="reset_all_message">Clear all app settings? Every app will use Native.</string>
+    <string name="reset_all_confirm">Restore</string>
+
+    <!-- Dialog / feedback -->
+    <string name="cancel">Cancel</string>
+    <string name="save_failed">Couldn\'t save the setting. Please try again.</string>
+</resources>

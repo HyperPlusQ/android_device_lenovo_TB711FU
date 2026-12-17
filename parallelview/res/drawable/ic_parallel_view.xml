@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 应用图标（无 LAUNCHER 入口，仅系统/最近任务/应用信息等处显示；与 RefreshControl / LED 图标同为圆角底板风格）。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- 圆角底板 -->
+    <path
+        android:fillColor="#FF0D9488"
+        android:pathData="M10,4h28a6,6 0 0 1 6,6v28a6,6 0 0 1 -6,6h-28a6,6 0 0 1 -6,-6v-28a6,6 0 0 1 6,-6z" />
+    <!-- 左右分栏：左窄页 + 右宽页（平行视窗的「上一页 | 新页面」） -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M13,15h6a2,2 0 0 1 2,2v14a2,2 0 0 1 -2,2h-6a2,2 0 0 1 -2,-2v-14a2,2 0 0 1 2,-2z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M26,15h9a2,2 0 0 1 2,2v14a2,2 0 0 1 -2,2h-9a2,2 0 0 1 -2,-2v-14a2,2 0 0 1 2,-2z" />
+</vector>

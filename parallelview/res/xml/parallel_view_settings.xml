@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    平行视窗设置页偏好树（SettingsLib Expressive 原生控件，与系统设置 / RefreshControl 同款）：
+      - 顶部说明：默认全部应用为「应用原生」，修改后重新打开应用生效。
+      - 分组「显示模式」：三行只读说明（应用原生 / 强制横屏 / 平行视窗）。
+      - 分组「应用列表」：运行时由 ParallelViewSettingsFragment 动态填充
+        （icon + 应用名 + 当前模式摘要），每行点击弹出三选一单选对话框；
+        先放「正在加载应用…」占位，加载完成后隐藏；无应用时显示空提示。
+      - 底部「全部恢复原生」：确认后清空所有应用的单独设置。
+    动态行的 key 为 app_<packageName>；静态 key 见 ParallelViewSettingsFragment。
+-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <Preference
+        android:key="parallel_view_intro"
+        android:persistent="false"
+        android:summary="@string/intro_summary"
+        android:title="@string/intro_title" />
+
+    <PreferenceCategory
+        android:key="category_modes"
+        android:title="@string/section_modes">
+
+        <Preference
+            android:key="mode_native_info"
+            android:persistent="false"
+            android:summary="@string/mode_native_summary"
+            android:title="@string/mode_native_title" />
+
+        <Preference
+            android:key="mode_force_landscape_info"
+            android:persistent="false"
+            android:summary="@string/mode_force_landscape_summary"
+            android:title="@string/mode_force_landscape_title" />
+
+        <Preference
+            android:key="mode_parallel_view_info"
+            android:persistent="false"
+            android:summary="@string/mode_parallel_view_summary"
+            android:title="@string/mode_parallel_view_title" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="category_apps"
+        android:title="@string/section_apps">
+
+        <Preference
+            android:key="parallel_view_loading"
+            android:persistent="false"
+            android:title="@string/loading_apps" />
+
+        <Preference
+            android:key="parallel_view_empty"
+            android:persistent="false"
+            android:title="@string/no_apps" />
+
+    </PreferenceCategory>
+
+    <Preference
+        android:key="parallel_view_reset"
+        android:persistent="false"
+        android:summary="@string/reset_all_summary"
+        android:title="@string/reset_all_title" />
+</PreferenceScreen>

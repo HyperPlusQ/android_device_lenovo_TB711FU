@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        页面主体为 SettingsLib Expressive 原生偏好控件（平台主题链 Theme.SubSettingsBase.Expressive，
+        见 AndroidManifest），只定义平台属性，不含 Material 属性；
+        因此复用 Material 控件的模式选择 / 确认对话框使用独立 Material 3 主题上下文
+        （ParallelViewDialogTheme + DynamicColors.wrapContextIfAvailable，见
+        ParallelViewSettingsFragment.dialogContext()）。
+    -->
+
+    <!-- 对话框专用主题：Material 3 Expressive + 动态取色；与页面（SettingsLib Expressive）视觉一致。 -->
+    <style name="ParallelViewDialogTheme" parent="Theme.Material3Expressive.DynamicColors.DayNight.NoActionBar" />
+</resources>

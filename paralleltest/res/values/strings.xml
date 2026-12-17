@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">平行视窗测试</string>
+    <string name="activity_second">SecondActivity</string>
+    <string name="activity_third">ThirdActivity</string>
+    <string name="activity_detail">DetailActivity</string>
+    <string name="activity_portrait_lock">PortraitLockActivity</string>
+</resources>

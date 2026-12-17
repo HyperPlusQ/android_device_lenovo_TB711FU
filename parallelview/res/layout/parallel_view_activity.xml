@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    平行视窗设置页容器：CollapsingToolbarBaseActivity 会把本布局 inflate 到 content_frame 里，
+    偏好列表由 ParallelViewSettingsFragment 放入 parallel_view_content（与 RefreshControl / LedControl
+    的 refresh_activity.xml / led_activity.xml 一致）。
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/parallel_view_content"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" />
