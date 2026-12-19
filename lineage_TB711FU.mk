@@ -12,7 +12,11 @@ PRODUCT_NAME := lineage_TB711FU
 PRODUCT_DEVICE := TB711FU
 PRODUCT_MANUFACTURER := Lenovo
 PRODUCT_BRAND := Lenovo
-PRODUCT_MODEL := Legion Y900 11
+# 2026-12-19: match stock TB711FU identity for tablet-aware apps
+# (QQ PadUtil reads ro.config.zui.devicetype; WeChat server "aspad" uses Build.MODEL;
+# generic apps read ro.build.characteristics). Stock ZUI: model TB711FU, characteristics tablet.
+PRODUCT_MODEL := TB711FU
+PRODUCT_CHARACTERISTICS := tablet
 PRODUCT_SYSTEM_BRAND := Lenovo
 PRODUCT_SYSTEM_MANUFACTURER := Lenovo
 

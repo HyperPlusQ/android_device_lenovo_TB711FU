@@ -51,6 +51,21 @@
 - 开启“保持数据”刷机（不 `fastboot -w`）仅在 UI/应用层验证；换系统建议格式化数据。
 - 平行视窗 / 强制横屏基于 Activity Embedding（`SplitController` + 框架补丁）：覆盖以“单 Activity 应用 + 双栏内启动同包新 Activity”为主，单 Activity 应用、WebView 内跳转、跨包跳转不覆盖（用户已接受非 100% 覆盖）；须先合入 `parallelview/frameworks-base-parallel-view.patch` 到 `frameworks/base` 再构建；修改模式后重开应用生效。
 
+## 设备身份 / 平板判定属性（2026-12-19）
+
+为让依赖设备类型判断的国产 App 正确识别本机为平板（对齐原厂 `TB711FU` 的 `ro.build.characteristics=tablet` 等，而非 Lineage 默认的营销名 `Legion Y900 11`/`default`）：
+
+| 属性 | 值 | 来源 | 用途 |
+|---|---|---|---|
+| `ro.product.model`（及 `.system/.product/.vendor.model`） | `TB711FU` | `lineage_TB711FU.mk` 的 `PRODUCT_MODEL` + `product.prop` | 微信登录「aspad」实验按 `Build.BRAND`+`Build.MODEL`（+ABI）判定；`Build.MODEL` |
+| `ro.build.characteristics` | `tablet` | `lineage_TB711FU.mk` 的 `PRODUCT_CHARACTERISTICS` | 通用平板判定（三星/华为/小米/OPPO 等分支及多数 App 读它或 `contains("tablet")`） |
+| `ro.config.zui.devicetype` | `PAD` | `product.prop` | QQ `PadUtil` 在 `Build.BRAND=Lenovo` 时只认此值（`PAD`/`PAD_WITH_SIM` → 平板），决定 `isPadForMultiDeviceLogin()` 与会话 `KPAD/KPHONE` |
+| `ro.qq.istablet` | `true` | `product.prop` | QQ 音视频/设备工具链辅助判定 |
+
+- 保持 Lineage 干净身份：`ro.build.fingerprint`/`ro.build.description` 仍为 `lineage_TB711FU` userdebug/test-keys，**不**伪造成原厂 release-keys。
+- 上机验证（2026-12-19）：`getprop` 上述值生效；微信登录方式选择页由隐藏变为显示「同时在手机和平板上使用 / 仅在平板上使用」（`LoginSelectUI`，服务端 `checkloginaspad` 返回 true）；QQ 判定链见 `PadUtil`（需登录后验证 `KPAD`/手机平板同时在线）。
+- 说明：小红书本地无「平板+手机同时登录」选项（仅云控开关 DET 功能）；酷安同类本地无该选项——改属性不新增其选项。
+
 ## SELinux 状态（2026-12-17 审计）
 
 - **运行模式：Enforcing**。stock `boot` / `init_boot` 为 user 构建（`ALLOW_PERMISSIVE_SELINUX=0`），permissive 无法启用；bootloader 锁定时也无法注入 `androidboot.selinux=permissive`。

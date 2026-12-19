@@ -1,6 +1,10 @@
 # product.prop for TB711FU
-ro.product.model=Legion Y900 11
+ro.product.model=TB711FU
 ro.product.brand=Lenovo
 ro.sf.lcd_density=400
 dalvik.vm.heapgrowthlimit=384m
 # TODO: confirm heap sizes for 8/12GB variants
+# 2026-12-19: tablet-class props matching stock ZUI behaviour (stock sets these at runtime)
+# QQ PadUtil Lenovo branch: ro.config.zui.devicetype in {PAD,PAD_WITH_SIM}
+ro.config.zui.devicetype=PAD
+ro.qq.istablet=true
