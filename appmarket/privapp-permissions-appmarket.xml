@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    AppMarket（top.nkbe.appmarket）特权应用权限白名单（安装到 system_ext/etc/permissions/）。
+    仅列出 signature|privileged 权限；其余权限（REQUEST_INSTALL_PACKAGES、QUERY_ALL_PACKAGES、
+    REQUEST_DELETE_PACKAGES、POST_NOTIFICATIONS、FOREGROUND_SERVICE* 等 normal/appop 权限）
+    由系统按普通规则授予。
+-->
+<permissions>
+    <privapp-permissions package="top.nkbe.appmarket">
+        <!-- 系统特权静默安装：PackageInstaller 会话；PrivilegedInstallationCapability 校验此权限已授予 -->
+        <permission name="android.permission.INSTALL_PACKAGES" />
+    </privapp-permissions>
+</permissions>

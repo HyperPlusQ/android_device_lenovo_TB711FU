@@ -324,6 +324,17 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/parallelview/privapp-permissions-parallelview.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-parallelview.xml
 endif
 
+# AppMarket 应用商店（预编译 APK，源码仓库 HyperPlusQ/AppMarket-Material v2.6.0 release，
+# 模块 appmarket/Android.bp，安装到 /system_ext/priv-app）+ privapp allowlist。
+# 作为系统特权应用授予 INSTALL_PACKAGES，供应用内「系统特权」方式后台静默安装
+# （USER_ACTION_NOT_REQUIRED；UPDATE_PACKAGES_WITHOUT_USER_ACTION 为 normal 权限自动授予）。
+# 详见 appmarket/README.md。Guarded by wildcard like ledcontrol.
+ifneq ($(wildcard $(LOCAL_PATH)/appmarket/Android.bp),)
+PRODUCT_PACKAGES += AppMarket
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/appmarket/privapp-permissions-appmarket.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-appmarket.xml
+endif
+
 # Soong namespaces
 PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH)

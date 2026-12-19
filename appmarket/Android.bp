@@ -1,0 +1,18 @@
+// AppMarket（top.nkbe.appmarket）预编译发布 APK，安装到 /system_ext/priv-app。
+//
+// 来源：HyperPlusQ/AppMarket-Material CI release v2.6.0-material
+//   asset AppMarket-v2.6.0.301.apk（versionCode 301 / versionName 2.6.0；
+//   CI 未配置 release keystore 时分发产物为 debug 签名）
+//   sha256 D0324EED980F936BF8E982C019743F519691E0A2D7A0680B15D9D56ACA019B0C
+// 特权权限白名单见 privapp-permissions-appmarket.xml（INSTALL_PACKAGES）；
+// 静默安装依赖应用内「系统特权」安装方式 + 系统应用身份 + INSTALL_PACKAGES +
+// UPDATE_PACKAGES_WITHOUT_USER_ACTION（normal，自动授予），详见 README.md。
+android_app_import {
+    name: "AppMarket",
+    apk: "AppMarket.apk",
+    presigned: true,
+    preprocessed: true,
+    privileged: true,
+    dex_preopt: { enabled: false },
+    system_ext_specific: true,
+}
