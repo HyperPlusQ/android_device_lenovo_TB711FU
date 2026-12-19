@@ -19,9 +19,9 @@
 | 内核 | 6.6.118-android15-8 GKI（boot v4 / vendor_boot v4，4K page） |
 | 原厂系统 | ZUXOS 2.5.11.118（Android 17 / SDK 37，user 构建）；Virtual A/B（super 23GiB、7 个逻辑分区）、erofs |
 
-## 当前状态（2026-12-17）
+## 当前状态（2026-12-19）
 
-**可开机运行**（当前版本 24.0-20261217），采用 T4 组合（原生 vendor 侧 + 本树 system 侧）：
+**可开机运行**（当前版本 24.0-20261219；整包发布 `TB711FU-LineageOS-24.0-20261219.7z`，构建 2026-12-19 15:48:39），采用 T4 组合（原生 vendor 侧 + 本树 system 侧）：
 
 - bootloader 阶段：原厂 `boot` / `init_boot` / `vendor_boot` / `dtbo` + 本树生成的 `vbmeta` / `vbmeta_system` / `vbmeta_vendor`（flags=3）
 - fastbootd 阶段：本树 `system` / `system_ext` / `product` + 原厂 `vendor` / `vendor_dlkm` / `system_dlkm` / `odm_dlkm`
@@ -34,6 +34,7 @@
 | 杜比音效 | `dolby/`、`sepolicy_ext/` | `com.lenovo.dolbysettings` 设置应用（设置 → 提示音和振动 → 杜比音效）+ system_server 桥：总开关、5 场景模式、GEQ 5 段 / 智能均衡 / 音效强度 / 对白增强、扬声器/耳机分组、游戏 tuning；开机 early-boot 由 init 将 stereo 音频策略 bind-mount 到 `/vendor/etc`（无自建 SELinux 域） |
 | 屏幕刷新率 | `refreshcontrol/` | `com.lenovo.refreshcontrol` 设置页（设置 → 显示 → 屏幕刷新率）：自动 / 144Hz / 120Hz / 60Hz（写 `Settings.System` 的 `min_refresh_rate`+`peak_refresh_rate`；“锁死”语义；自动=删除两键=原厂行为） |
 | 平行视窗 / 强制横屏 | `parallelview/`、`frameworks-base-parallel-view.patch` | `com.lenovo.parallelview` 设置页（设置 → 显示 → 其他显示控件 → 平行视窗）：逐应用三模式——**应用原生**（默认）/ **强制横屏**（仅设备横屏时强制横屏）/ **平行视窗**（同应用双栏：竖屏保持原生、首次进入先全宽再拆两栏、右栏内继续导航留在右栏；等分、左→右、`FINISH_NEVER`）；数据 `Settings.Secure.parallel_view_modes`。基于 Activity Embedding 引擎（app 进程 Jetpack `SplitController`）+ `parallelview/frameworks-base-parallel-view.patch` 框架补丁 |
+| 应用商店（AppMarket） | `appmarket/` | `top.nkbe.appmarket` v2.6.0-a2a7000（302）系统特权应用（`/system_ext/priv-app/AppMarket`，`appmarket/README.md`）：系统特权静默安装（`USER_ACTION_NOT_REQUIRED`）、统一发布签名（与 GitHub Release 同密钥 `1446d153…`，可覆盖安装/应用内更新） |
 | 人脸解锁（系统） | `faceunlock/`、`packages/apps/Settings` 补丁 | 设置 → 安全与隐私 → 设备解锁 → 人脸解锁（录入 + 锁屏人脸解锁）；修复录入时 Settings 预览相机与 MTK/ArcSoft face HAL 抢相机的冲突（`config_face_enroll_hal_owns_camera=false→true`，HAL 自管相机预览，`enrollWithOptions` 传 Surface）；需先设锁屏密码；实测录入 10.1s、锁屏解锁 1.4–2.0s（2026-12-18）。补丁 `faceunlock/settings-face-enroll-hal-owns-camera.patch` |
 | 自动亮度曲线 | `rro/TB711FUBrightnessOverlay/` | 设置风格 RRO：补回 18 档 lux / 19 值、去抖 600/1000ms、采样 100ms、ramp 120、Dim 0.10 |
 | 圆角覆盖层 | `rro/TB711FUCornerOverlay/`、`cornertest/` | 14dp（35px @400dpi）屏幕圆角 overlay；`cornertest` 可调半径圆角测试应用 |
@@ -65,6 +66,7 @@
 - 保持 Lineage 干净身份：`ro.build.fingerprint`/`ro.build.description` 仍为 `lineage_TB711FU` userdebug/test-keys，**不**伪造成原厂 release-keys。
 - 上机验证（2026-12-19）：`getprop` 上述值生效；微信登录方式选择页由隐藏变为显示「同时在手机和平板上使用 / 仅在平板上使用」（`LoginSelectUI`，服务端 `checkloginaspad` 返回 true）；QQ 判定链见 `PadUtil`（需登录后验证 `KPAD`/手机平板同时在线）。
 - 说明：小红书本地无「平板+手机同时登录」选项（仅云控开关 DET 功能）；酷安同类本地无该选项——改属性不新增其选项。
+- 代价/影响：`ro.product.model` 改变后「关于本机」型号显示 `TB711FU`（原 `Legion Y900 11`）、蓝牙/网络设备名称可能随之为 `TB711FU`；部分 App 会按平板版展示（布局/推送/多端登录策略）；需回退时还原上述属性并重建即可。
 
 ## SELinux 状态（2026-12-17 审计）
 
@@ -130,6 +132,7 @@ m systemimage systemextimage productimage
 | RefreshControl | `refreshcontrol/` | 屏幕刷新率设置页；`refreshcontrol/README.md` |
 | ParallelView | `parallelview/` | 平行视窗 / 强制横屏设置应用（`com.lenovo.parallelview`，system_ext/priv-app）；框架补丁 `parallelview/frameworks-base-parallel-view.patch`（`frameworks/base`：ActivityThread / SplitController / ActivityRecord / DisplayRotation + 2 新文件，+56 行）；`parallelview/README.md` |
 | ParallelTest | `paralleltest/` | 验收用测试应用（不进镜像，`adb install -r`；含固定竖屏页 `PortraitLockActivity` 与多级子页 Second/Third/Detail）；`paralleltest/README.md` |
+| AppMarket | `appmarket/` | 应用商店 v2.6.0-a2a7000（302）预编译 APK；`android_app_import`（privileged / system_ext_specific / 预签名）；privapp allowlist 授 `INSTALL_PACKAGES`（`UPDATE_PACKAGES_WITHOUT_USER_ACTION` 为 normal 自动授予）；`appmarket/README.md` |
 | 人脸解锁补丁 | `faceunlock/` | Settings 1 行补丁（`config_face_enroll_hal_owns_camera` false→true，HAL 自管相机预览）+ 说明；`faceunlock/README.md` |
 | CornerTest | `cornertest/` | 圆角测量应用（辅助，可移除） |
 | 亮度 RRO | `rro/TB711FUBrightnessOverlay/` | 自动亮度曲线 overlay |
