@@ -8,3 +8,8 @@ dalvik.vm.heapgrowthlimit=384m
 # QQ PadUtil Lenovo branch: ro.config.zui.devicetype in {PAD,PAD_WITH_SIM}
 ro.config.zui.devicetype=PAD
 ro.qq.istablet=true
+
+# 开机动画 & 开机初始屏幕方向 = 当前横屏（ROTATION_90）。
+# 由 BootAnimation::parseOrientationProperty 与 WMS DisplayRotation.readDefaultDisplayRotation 读取；
+# 属性上下文见 system_ext_property_contexts: ro.bootanim.set_orientation_logical_0 -> surfaceflinger_prop。
+ro.bootanim.set_orientation_logical_0=ORIENTATION_90
