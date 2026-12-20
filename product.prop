@@ -13,3 +13,24 @@ ro.qq.istablet=true
 # 由 BootAnimation::parseOrientationProperty 与 WMS DisplayRotation.readDefaultDisplayRotation 读取；
 # 属性上下文见 system_ext_property_contexts: ro.bootanim.set_orientation_logical_0 -> surfaceflinger_prop。
 ro.bootanim.set_orientation_logical_0=ORIENTATION_90
+
+# Bluetooth 经典音频 profile 开关：原厂 ZUI 把它放在 system/build.prop（其 system 被我们换成 Lineage 后丢失，
+# vendor 里只有 LE Audio 的一组 bluetooth.profile.*）→ 无 A2DP Source / AVRCP Target / HFP AG →
+# 蓝牙耳机（AirPods Pro 等）能配对却连不上/无媒体音频。这里按原厂 system/build.prop + AOSP product 参考补齐。
+bluetooth.profile.a2dp.source.enabled=true
+bluetooth.profile.avrcp.target.enabled=true
+bluetooth.profile.gatt.enabled=true
+bluetooth.profile.hfp.ag.enabled=true
+bluetooth.profile.bas.client.enabled=true
+bluetooth.profile.asha.central.enabled=true
+bluetooth.profile.hid.device.enabled=true
+bluetooth.profile.hid.host.enabled=true
+bluetooth.profile.map.server.enabled=true
+bluetooth.profile.opp.enabled=true
+bluetooth.profile.pan.nap.enabled=true
+bluetooth.profile.pan.panu.enabled=true
+bluetooth.profile.pbap.server.enabled=true
+
+# A2DP: disable hardware offload (MTK a2dp offload datapath: stream starts then suspends ~3s, no sound);
+# use Bluetooth stack software encoding (A2DP_SOFTWARE_ENCODING_DATAPATH, AAC) instead.
+persist.bluetooth.a2dp_offload.disabled=true
