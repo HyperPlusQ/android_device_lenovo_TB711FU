@@ -41,3 +41,19 @@
   `BTIF_AV_SET_LATENCY_REQ_EVT ... is_low_latency=true` / `updating the codec configuration`；
   应看到游戏音轨走 A2DP（`deviceIds:[BT A2DP Out port]`）且 `A2dpStateMachine: Connected: started playing` 持续、无 underflow、声音正常。
 - 相关 commit：`5ef2e40`（BT 经典 profile 补齐 + A2DP offload 关闭 + 20261221 构建/AppMarket 2.6.1）。
+
+## 编译与验证（2026-12-21 21:04 已上机）
+
+- 编译：只改 `packages/modules/Bluetooth/system/audio_hal_interface/aidl/a2dp/bluetooth_audio_port_impl.cc`，
+  `m systemimage -j16` 重编 `libbt-audio-hal-interface` → `libbluetooth_jni` → `com.android.bt` APEX（2m59s）
+  + vbmeta 三件（1m28s）；`system.img` sha256 `04a71849fcdb06332aa722f9f09e0f0b31201e6d017fb9ac5d8c5a672e5e8d95`
+  （2026-12-21 20:57:35，inc 1797857855）。
+- 刷机：bootloader 刷 vbmeta/vbmeta_system/vbmeta_vendor + fastbootd 刷 system（system_ext/product 沿用 12-20 的 21:22:25 构建）。
+- 验证（20261221c 系统 + btfix，AirPods Pro 自动回连，原神在前台）：
+  - `btif_av_source_metadata_changed: audio_context=4`（MEDIA，原为 8=GAME）；
+  - `BTIF_AV_SET_LATENCY_REQ_EVT ... is_low_latency=false`（9 次）、`is_low_latency=true` 0 次；
+  - `A2dpStateMachine: Connected: ignoring event: CONNECT` 及 `UNDERFLOW` 0 次；
+  - A2DP 软件通路 `state=STARTED`，游戏音轨（AAudio `USAGE_GAME` piid 95 与 AudioTrack piid 111）
+    的 `deviceIds` 均为 `[26]` = "BT A2DP Out"（AirPods Pro）`@:70:AE:2A:5A:98:B0`；
+  - 连接 3+ 分钟保持 `STATE_CONNECTED`、`mActiveDevice` = AirPods、A2DP 未 suspend（此前数秒内静音/断连）。
+- 未做：20261221 发布包（release 目录/7z 未更新）；需要发布时再打（当前 release 目录只有 20261219）。
