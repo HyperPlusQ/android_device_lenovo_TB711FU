@@ -1,0 +1,19 @@
+--- a/packages/modules/Bluetooth/system/audio_hal_interface/aidl/a2dp/bluetooth_audio_port_impl.cc
++++ b/packages/modules/Bluetooth/system/audio_hal_interface/aidl/a2dp/bluetooth_audio_port_impl.cc
+@@ -48,8 +48,15 @@
+       return BTAV_A2DP_CODEC_AUDIO_CONTEXT_VOICE_ASSISTANTS;
+     case AUDIO_USAGE_ASSISTANCE_SONIFICATION:
+       return BTAV_A2DP_CODEC_AUDIO_CONTEXT_SOUND_EFFECTS;
++    // A2DP fix: 游戏 (USAGE_GAME) 不再映射为 GAME audio context。
++    // 原因：A2DP offload 关闭（persist.bluetooth.a2dp_offload.disabled=true，走软件 AAC 编码）时，
++    // GAME context 会让 btif_av_source_metadata_changed() 发出 is_low_latency=true 的
++    // SET_LATENCY_REQ_EVT(reconfigure_codec=true)，触发 A2DP 会话结束/重建，在 MTK 软件通路上
++    // 导致编码器 underflow(静音) 或重配后流不再恢复（A2dpStateMachine: ignoring CONNECT），
++    // 表现为「游戏里 AirPods 无声」。软件 A2DP 本也无低延迟收益，这里按 MEDIA 处理，
++    // 不触发低延迟重配（audio_context=MEDIA，btif_av 侧 GetLowLatencyMode()==false 即跳过重配）。
+     case AUDIO_USAGE_GAME:
+-      return BTAV_A2DP_CODEC_AUDIO_CONTEXT_GAME;
++      return BTAV_A2DP_CODEC_AUDIO_CONTEXT_MEDIA;
+     case AUDIO_USAGE_NOTIFICATION:
+       return BTAV_A2DP_CODEC_AUDIO_CONTEXT_NOTIFICATIONS;
+     case AUDIO_USAGE_ALARM:
