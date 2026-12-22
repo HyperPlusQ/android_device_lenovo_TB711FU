@@ -1,6 +1,6 @@
 # lineage_TB711FU.mk
-# 2026-12-20: 构建号日期段固定为 20261221（用户要求；vendor/lineage/config/version.mk 的 LINEAGE_BUILD_DATE 支持提前定义）
-LINEAGE_BUILD_DATE := 20261221
+# 2026-12-22: 构建号日期段固定为 20261222（每次打包按用户要求更新）
+LINEAGE_BUILD_DATE := 20261222
 
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base.mk)

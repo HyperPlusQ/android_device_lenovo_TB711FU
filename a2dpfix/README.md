@@ -56,4 +56,4 @@
   - A2DP 软件通路 `state=STARTED`，游戏音轨（AAudio `USAGE_GAME` piid 95 与 AudioTrack piid 111）
     的 `deviceIds` 均为 `[26]` = "BT A2DP Out"（AirPods Pro）`@:70:AE:2A:5A:98:B0`；
   - 连接 3+ 分钟保持 `STATE_CONNECTED`、`mActiveDevice` = AirPods、A2DP 未 suspend（此前数秒内静音/断连）。
-- 未做：20261221 发布包（release 目录/7z 未更新）；需要发布时再打（当前 release 目录只有 20261219）。
+- 2026-12-22：包含以上修复的 20261222 整包已发布（`release\TB711FU-LineageOS-24.0-20261222.7z`；20261221 未单独打包）。

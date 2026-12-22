@@ -19,9 +19,9 @@
 | 内核 | 6.6.118-android15-8 GKI（boot v4 / vendor_boot v4，4K page） |
 | 原厂系统 | ZUXOS 2.5.11.118（Android 17 / SDK 37，user 构建）；Virtual A/B（super 23GiB、7 个逻辑分区）、erofs |
 
-## 当前状态（2026-12-19）
+## 当前状态（2026-12-22）
 
-**可开机运行**（当前版本 24.0-20261219；整包发布 `TB711FU-LineageOS-24.0-20261219.7z`，构建 2026-12-19 15:48:39），采用 T4 组合（原生 vendor 侧 + 本树 system 侧）：
+**可开机运行**（当前版本 24.0-20261222；整包发布 `TB711FU-LineageOS-24.0-20261222.7z`，构建 2026-12-22 15:00:59），采用 T4 组合（原生 vendor 侧 + 本树 system 侧）：
 
 - bootloader 阶段：原厂 `boot` / `init_boot` / `vendor_boot` / `dtbo` + 本树生成的 `vbmeta` / `vbmeta_system` / `vbmeta_vendor`（flags=3）
 - fastbootd 阶段：本树 `system` / `system_ext` / `product` + 原厂 `vendor` / `vendor_dlkm` / `system_dlkm` / `odm_dlkm`
@@ -34,7 +34,7 @@
 | 杜比音效 | `dolby/`、`sepolicy_ext/` | `com.lenovo.dolbysettings` 设置应用（设置 → 提示音和振动 → 杜比音效）+ system_server 桥：总开关、5 场景模式、GEQ 5 段 / 智能均衡 / 音效强度 / 对白增强、扬声器/耳机分组、游戏 tuning；开机 early-boot 由 init 将 stereo 音频策略 bind-mount 到 `/vendor/etc`（无自建 SELinux 域） |
 | 屏幕刷新率 | `refreshcontrol/` | `com.lenovo.refreshcontrol` 设置页（设置 → 显示 → 屏幕刷新率）：自动 / 144Hz / 120Hz / 60Hz（写 `Settings.System` 的 `min_refresh_rate`+`peak_refresh_rate`；“锁死”语义；自动=删除两键=原厂行为） |
 | 平行视窗 / 强制横屏 | `parallelview/`、`frameworks-base-parallel-view.patch` | `com.lenovo.parallelview` 设置页（设置 → 显示 → 其他显示控件 → 平行视窗）：逐应用三模式——**应用原生**（默认）/ **强制横屏**（仅设备横屏时强制横屏）/ **平行视窗**（同应用双栏：竖屏保持原生、首次进入先全宽再拆两栏、右栏内继续导航留在右栏；等分、左→右、`FINISH_NEVER`）；数据 `Settings.Secure.parallel_view_modes`。基于 Activity Embedding 引擎（app 进程 Jetpack `SplitController`）+ `parallelview/frameworks-base-parallel-view.patch` 框架补丁 |
-| 应用商店（AppMarket） | `appmarket/` | `top.nkbe.appmarket` v2.6.0-a2a7000（302）系统特权应用（`/system_ext/priv-app/AppMarket`，`appmarket/README.md`）：系统特权静默安装（`USER_ACTION_NOT_REQUIRED`）、统一发布签名（与 GitHub Release 同密钥 `1446d153…`，可覆盖安装/应用内更新） |
+| 应用商店（AppMarket） | `appmarket/` | `top.nkbe.appmarket` v2.6.1（305）系统特权应用（`/system_ext/priv-app/AppMarket`，`appmarket/README.md`）：系统特权静默安装（`USER_ACTION_NOT_REQUIRED`）、统一发布签名（与 GitHub Release 同密钥 `1446d153…`，可覆盖安装/应用内更新） |
 | 人脸解锁（系统） | `faceunlock/`、`packages/apps/Settings` 补丁 | 设置 → 安全与隐私 → 设备解锁 → 人脸解锁（录入 + 锁屏人脸解锁）；修复录入时 Settings 预览相机与 MTK/ArcSoft face HAL 抢相机的冲突（`config_face_enroll_hal_owns_camera=false→true`，HAL 自管相机预览，`enrollWithOptions` 传 Surface）；需先设锁屏密码；实测录入 10.1s、锁屏解锁 1.4–2.0s（2026-12-18）。补丁 `faceunlock/settings-face-enroll-hal-owns-camera.patch` |
 | 自动亮度曲线 | `rro/TB711FUBrightnessOverlay/` | 设置风格 RRO：补回 18 档 lux / 19 值、去抖 600/1000ms、采样 100ms、ramp 120、Dim 0.10 |
 | 圆角覆盖层 | `rro/TB711FUCornerOverlay/`、`cornertest/` | 14dp（35px @400dpi）屏幕圆角 overlay；`cornertest` 可调半径圆角测试应用 |
@@ -46,11 +46,19 @@
 
 - SELinux：Enforcing（强制模式；详见下方「SELinux 状态」）。
 - 本树内 `prebuilt/`、`modules/`、`ramdisk-root/` 等为原厂/构建快照；**vendor 分区不在本树**（自建 vendor 是骨架，仅作占位；正常启动使用原厂 vendor / vendor_dlkm / system_dlkm / odm_dlkm）。
-- 原厂固件本身无 GNSS 用户态、无 NFC / 指纹 / 蜂窝；KernelSU 未默认启用（见下）。
+- 原厂固件本身无 GNSS 用户态、无 NFC / 指纹 / 蜂窝；KernelSU 为可选（发布包内提供修补镜像，刷机脚本可选方案 1/2；默认不启用）。
 - 构建默认为 `test-keys`：首次开机 Lineage Trust 会提示“此版本已使用公钥签名”；可 `adb shell settings --lineage put secure trust_warnings 1` 清除（或 设置 → 安全与隐私 → 信任 → 关闭“编译签名”）。
 - 24.2（LineageOS 24.2）迁移未做：上游 `lineage-24.2` 分支尚在 rebase 阶段，本树基于 24.0。
 - 开启“保持数据”刷机（不 `fastboot -w`）仅在 UI/应用层验证；换系统建议格式化数据。
 - 平行视窗 / 强制横屏基于 Activity Embedding（`SplitController` + 框架补丁）：覆盖以“单 Activity 应用 + 双栏内启动同包新 Activity”为主，单 Activity 应用、WebView 内跳转、跨包跳转不覆盖（用户已接受非 100% 覆盖）；须先合入 `parallelview/frameworks-base-parallel-view.patch` 到 `frameworks/base` 再构建；修改模式后重开应用生效。
+
+## 2026-12-22 发布（相对 2026-12-19 的变化）
+
+- **蓝牙 / AirPods**：`product.prop` 补 13 个 `bluetooth.profile.*`（经典蓝牙 A2DP/AVRCP/HFP/GATT 等启用）与 `persist.bluetooth.a2dp_offload.disabled=true`（本机 MTK A2DP offload 路径无声，改走软件 AAC）；修复 AirPods 连不上、连上无声。
+- **游戏音频（A2DP 低延迟重配）**：`packages/modules/Bluetooth` 的 `bluetooth_audio_port_impl.cc audioUsageToAudioContext()`：`AUDIO_USAGE_GAME` → `BTAV_A2DP_CODEC_AUDIO_CONTEXT_MEDIA`（原映射 GAME context → `is_low_latency=true` → codec 重配 → 软件 AAC 路径静音/underflow/断连）；重建 `system`（`com.android.bt` APEX）。详见 `a2dpfix/README.md`。
+- **开机动画 / 首屏方向**：`ro.bootanim.set_orientation_logical_0=ORIENTATION_90` → 开机动画、开机首屏（锁屏）跟随当前横屏方向。
+- **AppMarket**：v2.6.1（305，`4df99e9e…`，统一发布签名）。
+- **KernelSU（可选）**：发布包新增 `init_boot_ksu.img`（推荐：原版 boot + `ksud boot-patch` 修补 init_boot，KernelSU v3.3.1 LKM）与 `boot_ksu.img`（`boot-patch-v2` 注入内核 boot）；刷机脚本 `flash.ps1` 新增 `[3b/5]` 方案选择（1/2/0）、16 镜像校验、`/proc/modules` 校验与管理器自动安装；每次刷机另将包内 APK 与系统 AppMarket.apk 留存到 `/data/local/tmp/apks/`。构建号 `LINEAGE_BUILD_DATE := 20261222`。
 
 ## 设备身份 / 平板判定属性（2026-12-19）
 
@@ -118,6 +126,7 @@ m systemimage systemextimage productimage
 1. **bootloader 阶段**（`fastboot`）：`init_boot`（原厂）、`dtbo`（原厂）、`vbmeta`、`vbmeta_system`、`vbmeta_vendor`（本树生成，flags=3）
 2. **fastbootd 阶段**（`fastboot reboot fastboot` → `is-userspace:yes`）：`boot`（原厂）、`vendor_boot`（原厂）、`vendor`（原厂）、`vendor_dlkm`（原厂）、`system_dlkm`（原厂）、`odm_dlkm`（原厂）、`system`、`system_ext`、`product`（本树）
 3. 首次安装建议 `fastboot -w`；重启后首次开机约 1–3 分钟。
+4. 使用发布包内 `flash.ps1` 交互刷机：校验 16 个镜像、可选 KernelSU 方案（`[1]` init_boot_ksu / `[2]` boot_ksu / `[0]` 不启用）并自动校验/安装/留存 APK；手动 fastboot 时按所选方案替换 `init_boot` 或 `boot`。
 
 > - `fastboot reboot fastboot` 报 “Failed to boot into userspace fastboot”、刷 vbmeta 时 “Fetching super … unknown command” 均为无害噪声（随后会进入 fastbootd）。
 > - 刷 vendor 等大镜像（约 50 秒）时勿按电源键/音量键（fastbootd 下电源键会重启导致中断）；中断后重跑即可（幂等）。
@@ -132,12 +141,12 @@ m systemimage systemextimage productimage
 | RefreshControl | `refreshcontrol/` | 屏幕刷新率设置页；`refreshcontrol/README.md` |
 | ParallelView | `parallelview/` | 平行视窗 / 强制横屏设置应用（`com.lenovo.parallelview`，system_ext/priv-app）；框架补丁 `parallelview/frameworks-base-parallel-view.patch`（`frameworks/base`：ActivityThread / SplitController / ActivityRecord / DisplayRotation + 2 新文件，+56 行）；`parallelview/README.md` |
 | ParallelTest | `paralleltest/` | 验收用测试应用（不进镜像，`adb install -r`；含固定竖屏页 `PortraitLockActivity` 与多级子页 Second/Third/Detail）；`paralleltest/README.md` |
-| AppMarket | `appmarket/` | 应用商店 v2.6.0-a2a7000（302）预编译 APK；`android_app_import`（privileged / system_ext_specific / 预签名）；privapp allowlist 授 `INSTALL_PACKAGES`（`UPDATE_PACKAGES_WITHOUT_USER_ACTION` 为 normal 自动授予）；`appmarket/README.md` |
+| AppMarket | `appmarket/` | 应用商店 v2.6.1（305）预编译 APK；`android_app_import`（privileged / system_ext_specific / 预签名）；privapp allowlist 授 `INSTALL_PACKAGES`（`UPDATE_PACKAGES_WITHOUT_USER_ACTION` 为 normal 自动授予）；`appmarket/README.md` |
 | 人脸解锁补丁 | `faceunlock/` | Settings 1 行补丁（`config_face_enroll_hal_owns_camera` false→true，HAL 自管相机预览）+ 说明；`faceunlock/README.md` |
 | CornerTest | `cornertest/` | 圆角测量应用（辅助，可移除） |
 | 亮度 RRO | `rro/TB711FUBrightnessOverlay/` | 自动亮度曲线 overlay |
 | 圆角 overlay | `rro/TB711FUCornerOverlay/` | 14dp 屏幕圆角 overlay |
-| KernelSU（opt-in） | `kernelsu.mk` | `TARGET_KERNELSU=true` 时换入 `kernel/lenovo/mt6991-prebuilt/Image-ksu` 并内置 manager APK（默认关；KMI 须为 android15-8；LKM 方案不可用，可用 manager 的“选择并修补”打原厂 boot.img）；当前为 Enforcing，启用需自行补 KernelSU sepolicy 规则集 |
+| KernelSU（可选） | `kernelsu.mk` + 发布包修补镜像 | 发布包提供 LKM 修补镜像（`init_boot_ksu.img` / `boot_ksu.img`，KernelSU v3.3.1，刷机脚本选方案 1/2，详见上「2026-12-22 发布」）；`kernelsu.mk`（`TARGET_KERNELSU=true`，默认关）为构建期内置 manager APK 的可选开关（KMI 须 android15-8；当前 Enforcing 下如需内核侧 sepolicy 规则自行补） |
 
 ## 致谢 / 许可
 
