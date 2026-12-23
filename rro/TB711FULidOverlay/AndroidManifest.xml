@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.lenovo.tb711fu.lidoverlay"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <!--
+      targetPackage="android": framework-res.
+      isStatic="true": enabled by default at boot (no runtime toggle),
+      like the other TB711FU and stock FrameworkResOverlay* RROs.
+      priority="9000": the device has no /product/etc/overlay/config/config.xml,
+      so static overlays for "android" are ordered by priority and this one
+      wins over the stock product/vendor overlays.
+      Overrides: bool/config_lidControlsSleep = true (framework default false).
+    -->
+    <overlay
+        android:targetPackage="android"
+        android:priority="9000"
+        android:isStatic="true" />
+
+    <application android:hasCode="false" />
+</manifest>

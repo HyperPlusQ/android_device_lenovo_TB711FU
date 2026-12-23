@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Default lid/cover behavior: sleep on close, wake on open.
+         DatabaseHelper.defaultLidBehavior() reads this to initialize
+         Settings.Global lid_behavior = 1 on a fresh settings database. -->
+    <bool name="config_lidControlsSleep">true</bool>
+</resources>

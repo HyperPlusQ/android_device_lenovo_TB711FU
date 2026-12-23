@@ -1,0 +1,236 @@
+diff --git a/res/values-zh-rCN/strings.xml b/res/values-zh-rCN/strings.xml
+index 2f9b8a6c349..9453834eebf 100644
+--- a/res/values-zh-rCN/strings.xml
++++ b/res/values-zh-rCN/strings.xml
+@@ -6231,4 +6231,31 @@
+     <string name="permit_access_hid" msgid="870824396872060949">"允许应用发现人体学接口设备 (HID)"</string>
+     <string name="allow_access_hid_description" msgid="5950783046013896271">"如果您允许访问，恶意应用可能会重新编写人体学接口设备的程序，从而危及您的系统。例如，应用可以在未运行的情况下，模拟键盘或鼠标输入来控制您的系统。请先确保信任应用，再授予访问权限。"</string>
+     <string name="keywords_access_hid" msgid="682455265293135353">"人机交互设备, HID, 访问权限, 设备"</string>
++    <string name="led_effect_settings_title">"LED 灯效"</string>
++    <string name="led_effect_settings_summary">"自定义设备 LED 灯效"</string>
++    <string name="led_effect_settings_unavailable">"LED 灯效应用不可用"</string>
++    <string name="dolby_effect_settings_title">"杜比音效"</string>
++    <string name="dolby_effect_settings_summary">"杜比全景声效果与场景模式"</string>
++    <string name="dolby_effect_settings_summary_on">"已开启 · %1$s"</string>
++    <string name="dolby_effect_settings_summary_off">"已关闭"</string>
++    <string name="dolby_effect_settings_unavailable">"杜比音效应用不可用"</string>
++    <string name="dolby_effect_mode_dynamic">"动态"</string>
++    <string name="dolby_effect_mode_movie">"电影"</string>
++    <string name="dolby_effect_mode_music">"音乐"</string>
++    <string name="dolby_effect_mode_game">"游戏"</string>
++    <string name="dolby_effect_mode_custom">"自定义"</string>
++    <string name="refresh_rate_settings_title">"屏幕刷新率"</string>
++    <string name="refresh_rate_settings_summary">"选择 144Hz、120Hz、60Hz，或由系统自动调节"</string>
++    <string name="refresh_rate_settings_unavailable">"屏幕刷新率设置应用不可用"</string>
++
++    <!-- 平行视窗显示模式设置（入口：显示 → 其他显示控件） -->
++    <string name="parallel_view_settings_title">平行视窗</string>
++    <string name="parallel_view_settings_summary">为单个应用选择显示方式：应用原生、强制横屏或平行视窗</string>
++    <string name="parallel_view_settings_unavailable">平行视窗设置应用不可用</string>
++
++    <!-- 双击亮屏与皮套模式 -->
++    <string name="double_tap_enable_title">双击亮屏</string>
++    <string name="double_tap_enable_summary">双击屏幕唤醒设备</string>
++    <string name="lid_behavior_title">皮套模式</string>
++    <string name="lid_behavior_summary">合上保护套自动休眠，打开时自动亮屏</string>
+ </resources>
+diff --git a/res/values/strings.xml b/res/values/strings.xml
+index a84186b96bc..3817f3887e7 100644
+--- a/res/values/strings.xml
++++ b/res/values/strings.xml
+@@ -15590,4 +15590,33 @@
+     <!-- Search keywords for Human interface device access setting -->
+     <string name="keywords_access_hid">hid, human, access, device</string>
+     <!-- Access HID end -->
++    <!-- LED effects settings entry -->
++    <string name="led_effect_settings_title">LED effects</string>
++    <string name="led_effect_settings_summary">Customize the LED light effects</string>
++    <string name="led_effect_settings_unavailable">LED effects app is not available</string>
++    <string name="dolby_effect_settings_title">Dolby Atmos</string>
++    <string name="dolby_effect_settings_summary">Dolby sound effects and scene modes</string>
++    <string name="dolby_effect_settings_summary_on">On · %1$s</string>
++    <string name="dolby_effect_settings_summary_off">Off</string>
++    <string name="dolby_effect_settings_unavailable">Dolby effects app is not available</string>
++    <string name="dolby_effect_mode_dynamic">Dynamic</string>
++    <string name="dolby_effect_mode_movie">Movie</string>
++    <string name="dolby_effect_mode_music">Music</string>
++    <string name="dolby_effect_mode_game">Game</string>
++    <string name="dolby_effect_mode_custom">Custom</string>
++    <!-- Refresh rate settings entry -->
++    <string name="refresh_rate_settings_title">Refresh rate</string>
++    <string name="refresh_rate_settings_summary">Choose 144 Hz, 120 Hz, 60 Hz, or let the system decide</string>
++    <string name="refresh_rate_settings_unavailable">Refresh rate settings app is not available</string>
++
++    <!-- Parallel view display-mode settings (entry in Display > Other display controls) -->
++    <string name="parallel_view_settings_title">Parallel view</string>
++    <string name="parallel_view_settings_summary">Choose how individual apps are displayed: native, forced landscape, or parallel view</string>
++    <string name="parallel_view_settings_unavailable">Parallel view settings app is not available</string>
++
++    <!-- Double tap to wake and folio case mode -->
++    <string name="double_tap_enable_title">Double tap to wake</string>
++    <string name="double_tap_enable_summary">Double-tap the screen to wake the device</string>
++    <string name="lid_behavior_title">Folio case mode</string>
++    <string name="lid_behavior_summary">Put the device to sleep when the case is closed, and wake it when opened</string>
+ </resources>
+diff --git a/res/xml/display_settings.xml b/res/xml/display_settings.xml
+index 65fddf3ae9f..0cbf80e54c4 100644
+--- a/res/xml/display_settings.xml
++++ b/res/xml/display_settings.xml
+@@ -191,6 +191,17 @@
+             settings:keywords="@string/keywords_screen_resolution"
+             settings:controller="com.android.settings.display.ScreenResolutionController"/>
+ 
++        <Preference
++            android:key="refresh_rate"
++            android:title="@string/refresh_rate_settings_title"
++            android:summary="@string/refresh_rate_settings_summary"/>
++
++        <Preference
++            android:key="parallel_view"
++            android:title="@string/parallel_view_settings_title"
++            android:summary="@string/parallel_view_settings_summary"
++            android:icon="@drawable/ic_settings_parallel_view"/>
++
+         <SwitchPreferenceCompat
+             android:key="display_white_balance"
+             android:title="@string/display_white_balance_title"
+@@ -261,6 +272,20 @@
+             android:defaultValue="@*lineageos.platform:bool/config_dt2sGestureEnabledByDefault"
+             settings:requiresConfig="@*lineageos.platform:bool/config_dt2sGestureAvailable" />
+ 
++        <!-- Double tap to wake -->
++        <SwitchPreferenceCompat
++            android:key="double_tap_enable"
++            android:title="@string/double_tap_enable_title"
++            android:summary="@string/double_tap_enable_summary"
++            android:persistent="false" />
++
++        <!-- Folio case mode -->
++        <SwitchPreferenceCompat
++            android:key="lid_behavior"
++            android:title="@string/lid_behavior_title"
++            android:summary="@string/lid_behavior_summary"
++            android:persistent="false" />
++
+         <lineageos.preference.LineageGlobalSettingSwitchPreference
+             android:key="wake_when_plugged_or_unplugged"
+             android:title="@string/wake_when_plugged_or_unplugged_title"
+diff --git a/src/com/android/settings/DisplaySettings.java b/src/com/android/settings/DisplaySettings.java
+index 842358c784a..d5075cbf839 100644
+--- a/src/com/android/settings/DisplaySettings.java
++++ b/src/com/android/settings/DisplaySettings.java
+@@ -17,12 +17,19 @@
+ package com.android.settings;
+ 
+ import android.app.settings.SettingsEnums;
++import android.content.ActivityNotFoundException;
++import android.content.ComponentName;
+ import android.content.Context;
++import android.content.Intent;
+ import android.os.Bundle;
++import android.provider.Settings;
++import android.widget.Toast;
+ 
+ import androidx.annotation.NonNull;
+ import androidx.annotation.Nullable;
++import androidx.preference.Preference;
+ import androidx.preference.PreferenceFragmentCompat;
++import androidx.preference.SwitchPreferenceCompat;
+ 
+ import com.android.settings.dashboard.DashboardFragment;
+ import com.android.settings.display.BrightnessLevelPreferenceController;
+@@ -53,6 +60,18 @@ public class DisplaySettings extends DashboardFragment {
+     private static final String KEY_HIGH_TOUCH_POLLING_RATE = "high_touch_polling_rate_enable";
+     private static final String KEY_HIGH_TOUCH_SENSITIVITY = "high_touch_sensitivity_enable";
+     private static final String KEY_PROXIMITY_ON_WAKE = "proximity_on_wake";
++    private static final String KEY_REFRESH_RATE = "refresh_rate";
++    private static final String REFRESH_CONTROL_PACKAGE = "com.lenovo.refreshcontrol";
++    private static final String REFRESH_CONTROL_ACTIVITY =
++            "com.lenovo.refreshcontrol.RefreshSettingsActivity";
++
++    private static final String KEY_PARALLEL_VIEW = "parallel_view";
++    private static final String PARALLEL_VIEW_PACKAGE = "com.lenovo.parallelview";
++    private static final String PARALLEL_VIEW_ACTIVITY =
++            "com.lenovo.parallelview.ParallelViewSettingsActivity";
++
++    private static final String KEY_DOUBLE_TAP_ENABLE = "double_tap_enable";
++    private static final String KEY_LID_BEHAVIOR = "lid_behavior";
+ 
+     @Override
+     public int getMetricsCategory() {
+@@ -74,6 +93,75 @@ public class DisplaySettings extends DashboardFragment {
+         super.onCreate(icicle);
+     }
+ 
++    @Override
++    public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
++        super.onCreatePreferences(savedInstanceState, rootKey);
++
++        // Launch the refresh-rate screen provided by the Lenovo refresh control app.
++        final Preference refreshRatePreference = findPreference(KEY_REFRESH_RATE);
++        if (refreshRatePreference != null) {
++            refreshRatePreference.setOnPreferenceClickListener(preference -> {
++                final Context context = getContext();
++                if (context == null) {
++                    return false;
++                }
++                final Intent intent = new Intent().setComponent(new ComponentName(
++                        REFRESH_CONTROL_PACKAGE, REFRESH_CONTROL_ACTIVITY));
++                try {
++                    startActivity(intent);
++                } catch (ActivityNotFoundException | SecurityException e) {
++                    Toast.makeText(context, R.string.refresh_rate_settings_unavailable,
++                            Toast.LENGTH_SHORT).show();
++                }
++                return true;
++            });
++        }
++
++        // Launch the parallel-view screen provided by the Lenovo parallel view app.
++        final Preference parallelViewPreference = findPreference(KEY_PARALLEL_VIEW);
++        if (parallelViewPreference != null) {
++            parallelViewPreference.setOnPreferenceClickListener(preference -> {
++                final Context context = getContext();
++                if (context == null) {
++                    return false;
++                }
++                final Intent intent = new Intent().setComponent(new ComponentName(
++                        PARALLEL_VIEW_PACKAGE, PARALLEL_VIEW_ACTIVITY));
++                try {
++                    startActivity(intent);
++                } catch (ActivityNotFoundException | SecurityException e) {
++                    Toast.makeText(context, R.string.parallel_view_settings_unavailable,
++                            Toast.LENGTH_SHORT).show();
++                }
++                return true;
++            });
++        }
++
++        final SwitchPreferenceCompat doubleTapEnablePreference =
++                findPreference(KEY_DOUBLE_TAP_ENABLE);
++        if (doubleTapEnablePreference != null) {
++            doubleTapEnablePreference.setChecked(Settings.System.getInt(
++                    getContentResolver(), KEY_DOUBLE_TAP_ENABLE, 1) != 0);
++            doubleTapEnablePreference.setOnPreferenceChangeListener((preference, newValue) -> {
++                final boolean enabled = (Boolean) newValue;
++                return Settings.System.putInt(getContentResolver(), KEY_DOUBLE_TAP_ENABLE,
++                        enabled ? 1 : 0);
++            });
++        }
++
++        final SwitchPreferenceCompat lidBehaviorPreference =
++                findPreference(KEY_LID_BEHAVIOR);
++        if (lidBehaviorPreference != null) {
++            lidBehaviorPreference.setChecked(Settings.Global.getInt(
++                    getContentResolver(), KEY_LID_BEHAVIOR, 1) != 0);
++            lidBehaviorPreference.setOnPreferenceChangeListener((preference, newValue) -> {
++                final boolean enabled = (Boolean) newValue;
++                return Settings.Global.putInt(getContentResolver(), KEY_LID_BEHAVIOR,
++                        enabled ? 1 : 0);
++            });
++        }
++    }
++
+     @Override
+     protected List<AbstractPreferenceController> createPreferenceControllers(Context context) {
+         final List<AbstractPreferenceController> controllers =

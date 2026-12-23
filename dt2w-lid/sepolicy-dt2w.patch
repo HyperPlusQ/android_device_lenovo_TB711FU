@@ -1,0 +1,52 @@
+diff --git a/private/file.te b/private/file.te
+index 76160f144..c2b365157 100644
+--- a/private/file.te
++++ b/private/file.te
+@@ -7,6 +7,9 @@ type config_gz, fs_type, proc_type;
+ # /proc/consoles
+ type proc_consoles, fs_type, proc_type;
+ 
++# /proc/gesture_control (Lenovo/Novatek double-tap-to-wake gesture mode)
++type proc_gesture_control, fs_type, proc_type;
++
+ # /sys/fs/bpf/<dir> for mainline tethering use
+ # TODO: move S+ fs_bpf_tethering here from public/file.te
+ type fs_bpf_net_private, fs_type, bpffs_type;
+diff --git a/private/genfs_contexts b/private/genfs_contexts
+index 8bbbfd8b4..543b44edd 100644
+--- a/private/genfs_contexts
++++ b/private/genfs_contexts
+@@ -14,6 +14,7 @@ genfscon proc /cpu/alignment u:object_r:proc_cpu_alignment:s0
+ genfscon proc /device-tree/avf u:object_r:proc_dt_avf:s0
+ genfscon proc /diskstats u:object_r:proc_diskstats:s0
+ genfscon proc /filesystems u:object_r:proc_filesystems:s0
++genfscon proc /gesture_control u:object_r:proc_gesture_control:s0
+ genfscon proc /interrupts u:object_r:proc_interrupts:s0
+ genfscon proc /iomem u:object_r:proc_iomem:s0
+ genfscon proc /kallsyms u:object_r:proc_kallsyms:s0
+diff --git a/private/init.te b/private/init.te
+index f1baa5b4b..575dc40b6 100644
+--- a/private/init.te
++++ b/private/init.te
+@@ -576,6 +576,7 @@ allow init {
+   proc_allocinfo
+   proc_cmdline
+   proc_bootconfig
++  proc_gesture_control
+   proc_kmsg
+   proc_net
+   proc_pagetypeinfo
+diff --git a/private/system_server.te b/private/system_server.te
+index 355e5b9a2..8e549c122 100644
+--- a/private/system_server.te
++++ b/private/system_server.te
+@@ -233,6 +233,9 @@ allow system_server proc_uid_cputime_removeuid:file { w_file_perms getattr };
+ # Write /proc/uid_procstat/set.
+ allow system_server proc_uid_procstat_set:file { w_file_perms getattr };
+ 
++# Arm/disarm the Novatek double-tap-to-wake gesture mode (ZUI/Lenovo touch HAL node).
++allow system_server proc_gesture_control:file { getattr open read write };
++
+ # Write to /proc/sysrq-trigger.
+ allow system_server proc_sysrq:file rw_file_perms;
+ 

@@ -1,0 +1,21 @@
+// Lid/cover sleep default overlay for TB711FU (Lenovo Legion Y900 11, TB711FU).
+//
+// Static RRO on the product partition, targeting the framework ("android")
+// package.  Overrides framework-res bool/config_lidControlsSleep from false
+// to true.  On a fresh settings database DatabaseHelper.defaultLidBehavior()
+// derives Settings.Global lid_behavior = 1 (LID_BEHAVIOR_SLEEP) from this
+// value, so closing the folio case/hall sensor puts the device to sleep
+// (goToSleep, GO_TO_SLEEP_REASON_LID_SWITCH) and opening it wakes the screen
+// (wakeUpFromLid).  Existing databases are not rewritten by this overlay;
+// set the value once with: settings put global lid_behavior 1
+//
+// Installed as /product/overlay/TB711FULidOverlay.apk, default-enabled.
+// See D:\Legion Y900\flash\tmp\reports\invest-cover-stock.md.
+
+runtime_resource_overlay {
+    name: "TB711FULidOverlay",
+    certificate: "platform",
+    product_specific: true,
+    sdk_version: "current",
+    resource_dirs: ["res"],
+}

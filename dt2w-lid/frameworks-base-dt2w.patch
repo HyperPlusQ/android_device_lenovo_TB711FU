@@ -1,0 +1,143 @@
+diff --git a/frameworks/base/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java b/frameworks/base/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java
+index dc2285f3eaee..ae49b04daa19 100644
+--- a/frameworks/base/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java
++++ b/frameworks/base/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java
+@@ -2106,6 +2106,10 @@ class DatabaseHelper extends SQLiteOpenHelper {
+             loadIntegerSetting(stmt, Settings.System.SCREEN_OFF_TIMEOUT,
+                     R.integer.def_screen_off_timeout);
+ 
++            // Default for the Lenovo/Novatek double-tap-to-wake gesture mode
++            // (/proc/gesture_control); PhoneWindowManager reads the same key.
++            loadSetting(stmt, "double_tap_enable", 1);
++
+             // Set default cdma DTMF type
+             loadSetting(stmt, Settings.System.DTMF_TONE_TYPE_WHEN_DIALING, 0);
+ 
+diff --git a/frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java b/frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java
+index e17c6ae561d5..2a0ebd9c026f 100644
+--- a/frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java
++++ b/frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java
+@@ -282,10 +282,12 @@ import org.lineageos.internal.util.ActionUtils;
+ 
+ import java.io.File;
+ import java.io.FileNotFoundException;
++import java.io.FileOutputStream;
+ import java.io.FileReader;
+ import java.io.IOException;
+ import java.io.PrintWriter;
+ import java.lang.reflect.Constructor;
++import java.nio.charset.StandardCharsets;
+ import java.util.ArrayList;
+ import java.util.Arrays;
+ import java.util.Collections;
+@@ -304,6 +306,19 @@ import java.util.function.Supplier;
+  */
+ public class PhoneWindowManager implements WindowManagerPolicy {
+     static final String TAG = "WindowManager";
++
++    // ZUI/Lenovo double-tap-to-wake: Settings.System key enabling the Novatek gesture wake mode.
++    private static final String DT2W_ENABLE_KEY = "double_tap_enable";
++    private static final int DT2W_ENABLE_DEFAULT = 1;
++
++    // 2026-12-23 皮套: 本机 hall 驱动以 EV_KEY scanCode 252(HALL_NEAR=合盖)/253(HALL_FAR=开盖) 上报开合盖变化，
++    // 不产生 SW_LID switch 事件；在 interceptKeyBeforeQueueing 中按 scanCode 处理为 lid close/open。
++    private static final int HALL_NEAR_SCANCODE = 252;
++    private static final int HALL_FAR_SCANCODE = 253;
++    // 2026-12-23 皮套: 本机无 SW_LID 事件；记录最近一次 notifyLidSwitchChanged 的 lid 状态，
++    // 供 readLidState() 使用（否则 adjustConfigurationLw 的配置变化会把状态重置回 LID_OPEN）。
++    private static final int HALL_LID_UNKNOWN = -1;
++    private int mHallLidState = HALL_LID_UNKNOWN;
+     static final boolean localLOGV = false;
+     static final boolean DEBUG_INPUT = false;
+     static final boolean DEBUG_KEYGUARD = false;
+@@ -3779,7 +3794,11 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+     }
+ 
+     void readLidState() {
+-        mDefaultDisplayPolicy.setLidState(mWindowManagerFuncs.getLidState());
++        // 2026-12-23 皮套: 本机 hall 驱动只发 EV_KEY 252/253、不产生 SW_LID 事件（SW_LID 恒为 0=LID_OPEN）。
++        // 若每次配置变化（adjustConfigurationLw）都用 SW_LID 覆盖，会把 LID_CLOSED 重置回 LID_OPEN，
++        // 开盖时 notifyLidSwitchChanged 新旧状态相同直接返回 -> 不唤醒。故收到过 lid 通知后以 mHallLidState 为准。
++        final int hwLidState = mWindowManagerFuncs.getLidState();
++        mDefaultDisplayPolicy.setLidState(mHallLidState != HALL_LID_UNKNOWN ? mHallLidState : hwLidState);
+     }
+ 
+     private void readCameraLensCoverState() {
+@@ -4938,6 +4957,7 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+     public void notifyLidSwitchChanged(long whenNanos, boolean lidOpen) {
+         // lid changed state
+         final int newLidState = lidOpen ? LID_OPEN : LID_CLOSED;
++        mHallLidState = newLidState;
+         if (newLidState == mDefaultDisplayPolicy.getLidState()) {
+             return;
+         }
+@@ -5039,6 +5059,15 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+     public int interceptKeyBeforeQueueing(KeyEvent event, int policyFlags) {
+         final int keyCode = event.getKeyCode();
+         final boolean down = event.getAction() == KeyEvent.ACTION_DOWN;
++
++        // 2026-12-23 皮套（hall）: 本机 hall 驱动只上报 EV_KEY 252/253（无 SW_LID 事件），
++        // 这里按 scanCode 转为 lid close/open → notifyLidSwitchChanged()（lid_behavior=1: 合盖休眠/开盖唤醒）。
++        if (down && (event.getScanCode() == HALL_NEAR_SCANCODE
++                || event.getScanCode() == HALL_FAR_SCANCODE)) {
++            notifyLidSwitchChanged(SystemClock.uptimeMillis(),
++                    event.getScanCode() == HALL_FAR_SCANCODE);
++            return 0;
++        }
+         boolean isWakeKey = (policyFlags & WindowManagerPolicy.FLAG_WAKE) != 0
+                 || event.isWakeKey();
+         boolean isKeyGestureTriggered = (policyFlags & FLAG_KEY_GESTURE_TRIGGERED) != 0;
+@@ -6371,12 +6400,35 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+                 WAITING_FOR_DRAWN_TIMEOUT, INVALID_DISPLAY);
+     }
+ 
++    /**
++     * Arms or disarms the Novatek touchscreen gesture wake mode according to the
++     * double_tap_enable setting. The Lenovo ZUI touch HAL uses the same node; the driver may
++     * clear its armed state after a non-gesture wake (e.g. power key), so it must be
++     * re-applied on every screen transition. Failures are logged and never thrown.
++     */
++    private void updateGestureWakeMode(String reason) {
++        try {
++            final int enabled = Settings.System.getIntForUser(mContext.getContentResolver(),
++                    DT2W_ENABLE_KEY, DT2W_ENABLE_DEFAULT, UserHandle.USER_CURRENT);
++            final String value = enabled != 0 ? "1" : "0";
++            try (FileOutputStream fos = new FileOutputStream("/proc/gesture_control")) {
++                // Match the shell-verified input ("echo 1 > /proc/gesture_control").
++                fos.write((value + "\n").getBytes(StandardCharsets.UTF_8));
++            }
++            Slog.i(TAG, "gesture_control set to " + value + " (" + reason + ")");
++        } catch (Throwable t) {
++            Slog.w(TAG, "failed to write /proc/gesture_control (" + reason + ")", t);
++        }
++    }
++
+     // Called on the DisplayManager's DisplayPowerController thread.
+     @Override
+     public void screenTurnedOff(int displayId, boolean isSwappingDisplay) {
+         if (DEBUG_WAKEUP) Slog.i(TAG, "Display" + displayId + " turned off...");
+ 
+         if (displayId == DEFAULT_DISPLAY) {
++            // Re-arm gesture wake on every screen-off, including after a power-button wake.
++            updateGestureWakeMode("screenOff");
+             final boolean acquireSleepToken = !isSwappingDisplay || mIsGoingToSleep;
+             mRequestedOrSleepingDefaultDisplay = false;
+             mDefaultDisplayPolicy.screenTurnedOff(acquireSleepToken);
+@@ -6473,6 +6525,9 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+             return;
+         }
+ 
++        // Apply the current double_tap_enable state (disarms the gesture when disabled).
++        updateGestureWakeMode("screenOn");
++
+         synchronized (mLock) {
+             mKeyguardDelegate.onScreenTurnedOn();
+         }
+@@ -6746,6 +6801,7 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+ 
+         mAutofillManagerInternal = LocalServices.getService(AutofillManagerInternal.class);
+         mGestureLauncherService = LocalServices.getService(GestureLauncherService.class);
++        updateGestureWakeMode("systemReady");
+     }
+ 
+     /** {@inheritDoc} */

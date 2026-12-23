@@ -36,6 +36,7 @@
 | 平行视窗 / 强制横屏 | `parallelview/`、`frameworks-base-parallel-view.patch` | `com.lenovo.parallelview` 设置页（设置 → 显示 → 其他显示控件 → 平行视窗）：逐应用三模式——**应用原生**（默认）/ **强制横屏**（仅设备横屏时强制横屏）/ **平行视窗**（同应用双栏：竖屏保持原生、首次进入先全宽再拆两栏、右栏内继续导航留在右栏；等分、左→右、`FINISH_NEVER`）；数据 `Settings.Secure.parallel_view_modes`。基于 Activity Embedding 引擎（app 进程 Jetpack `SplitController`）+ `parallelview/frameworks-base-parallel-view.patch` 框架补丁 |
 | 应用商店（AppMarket） | `appmarket/` | `top.nkbe.appmarket` v2.6.1（305）系统特权应用（`/system_ext/priv-app/AppMarket`，`appmarket/README.md`）：系统特权静默安装（`USER_ACTION_NOT_REQUIRED`）、统一发布签名（与 GitHub Release 同密钥 `1446d153…`，可覆盖安装/应用内更新） |
 | 人脸解锁（系统） | `faceunlock/`、`packages/apps/Settings` 补丁 | 设置 → 安全与隐私 → 设备解锁 → 人脸解锁（录入 + 锁屏人脸解锁）；修复录入时 Settings 预览相机与 MTK/ArcSoft face HAL 抢相机的冲突（`config_face_enroll_hal_owns_camera=false→true`，HAL 自管相机预览，`enrollWithOptions` 传 Surface）；需先设锁屏密码；实测录入 10.1s、锁屏解锁 1.4–2.0s（2026-12-18）。补丁 `faceunlock/settings-face-enroll-hal-owns-camera.patch` |
+| 双击亮屏 / 皮套休眠 | `dt2w-lid/`、`rro/TB711FULidOverlay/` | 「双击亮屏」`Settings.System double_tap_enable`（默认 1；`PhoneWindowManager` 写 `/proc/gesture_control` 武装 Novatek 手势模式，双击 `KEY_WAKEUP` 亮屏；SELinux 新类型 `proc_gesture_control`）；「皮套模式」静态 RRO 使 `config_lidControlsSleep=true` → 原生 `lid_behavior`（新库默认 1：合盖休眠/开盖亮屏；老库需设置一次）；设置 → 显示 两个开关；补丁 `dt2w-lid/*.patch` |
 | 自动亮度曲线 | `rro/TB711FUBrightnessOverlay/` | 设置风格 RRO：补回 18 档 lux / 19 值、去抖 600/1000ms、采样 100ms、ramp 120、Dim 0.10 |
 | 圆角覆盖层 | `rro/TB711FUCornerOverlay/`、`cornertest/` | 14dp（35px @400dpi）屏幕圆角 overlay；`cornertest` 可调半径圆角测试应用 |
 | 144Hz SF 调参 | （frameworks/native 补丁，不在本树） | `debug.sf.high_refresh_sf_vsyncs` 旋钮（默认 0=原厂行为；144Hz 下 SF work duration 调参，缓解开关应用动画掉的帧） |
@@ -51,6 +52,14 @@
 - 24.2（LineageOS 24.2）迁移未做：上游 `lineage-24.2` 分支尚在 rebase 阶段，本树基于 24.0。
 - 开启“保持数据”刷机（不 `fastboot -w`）仅在 UI/应用层验证；换系统建议格式化数据。
 - 平行视窗 / 强制横屏基于 Activity Embedding（`SplitController` + 框架补丁）：覆盖以“单 Activity 应用 + 双栏内启动同包新 Activity”为主，单 Activity 应用、WebView 内跳转、跨包跳转不覆盖（用户已接受非 100% 覆盖）；须先合入 `parallelview/frameworks-base-parallel-view.patch` 到 `frameworks/base` 再构建；修改模式后重开应用生效。
+
+## 2026-12-23（双击亮屏 + 皮套休眠；源码构建 24.0-20261223）
+
+- **双击亮屏（DT2W）**：根因 = Lineage 缺 ZUI 用户态链（`double_tap_enable` → touch HAL 写 `/proc/gesture_control`，Novatek 手势模式）；实现：`PhoneWindowManager.updateGestureWakeMode()` 在亮屏/灭屏/开机按 `Settings.System double_tap_enable`（默认 1）写 `/proc/gesture_control`（1=武装手势模式、灭屏保活，双击驱动上报 `KEY_WAKEUP` → `WAKE_REASON_WAKE_KEY` 亮屏；0=解除）；`DatabaseHelper` 新库默认 `double_tap_enable=1`；SELinux 新类型 `proc_gesture_control`（`file.te`/`genfs_contexts`/`system_server.te`/`init.te`）；设置 → 显示 → 「双击亮屏」开关。开启时灭屏触摸 IC 保持供电（原厂同），待机功耗略增。
+- **皮套模式（最简）**：静态 RRO `rro/TB711FULidOverlay/`（`config_lidControlsSleep=true`）→ 新库 `lid_behavior` 默认 1（`LID_BEHAVIOR_SLEEP`）；原生 `PhoneWindowManager`：合盖 `goToSleep(GO_TO_SLEEP_REASON_LID_SWITCH, NO_DOZE)`、开盖 `wakeUpFromLid()`；设置 → 显示 → 「皮套模式」开关（已有设置库升级后需打开一次，或 `settings put global lid_behavior 1`）。未移植 ZUI 皮套增强（键盘延迟、光感防误触、AOD 抑制、小窗/时钟等）。
+- 补丁与说明：`dt2w-lid/`（`frameworks-base-dt2w.patch`、`sepolicy-dt2w.patch`、`settings-display-dt2w-lid.patch`、`README.md`）。构建号 `LINEAGE_BUILD_DATE := 20261223`。
+- **皮套 hall 事件接入 + 状态持久化（二轮修复，12-23 晚）**：本机 hall 驱动只报 `EV_KEY 252/253`（无 `SW_LID`）→ `PhoneWindowManager.interceptKeyBeforeQueueing` 按 scanCode 调 `notifyLidSwitchChanged`；且 `adjustConfigurationLw→readLidState` 会用 `SW_LID` 把状态重置为 `LID_OPEN`（开盖唤醒被去重丢弃）→ 以 `mHallLidState` 持久化（收到 lid 通知后 `readLidState` 以其为准）。真机验证：合盖灭屏、开盖 `Waking up ... WAKE_REASON_LID` ✓；双击亮屏（`KEY_WAKEUP` → `WAKE_REASON_WAKE_KEY`）✓（2026-12-23 21:10 用户实物确认）。
+- 20261223 最终在机镜像：system `b4875905…`、system_ext `0d7b2fed…`、product `13371ad0…`、vbmeta `9b7bab31…`/`8e21bfe4…`/`e68ce9c6…`（build date Dec 23 21:03:00 CST 2026、inc 1798030980）；`ro.build.date` 由 system 的 21:03 构建给出（product 未重编为旧值 17:44——两处不一致为已知现象）。
 
 ## 2026-12-22 发布（相对 2026-12-19 的变化）
 

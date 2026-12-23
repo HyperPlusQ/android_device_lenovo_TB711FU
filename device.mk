@@ -134,6 +134,20 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     TB711FUCornerOverlay
 
+# Lid/cover-sleep default RRO (static, target "android", priority 9000).
+# Installed as /product/overlay/TB711FULidOverlay.apk and default-enabled
+# (same static-overlay mechanism as the two RROs above).
+# Overrides framework-res bool/config_lidControlsSleep from false to true.
+# On a fresh settings database DatabaseHelper.defaultLidBehavior() derives
+# Settings.Global lid_behavior = 1 (LID_BEHAVIOR_SLEEP) from that bool:
+# closing the folio case/hall sensor -> goToSleep(LID_SWITCH),
+# opening it -> wakeUpFromLid().  The RRO does not rewrite an existing
+# settings database; set it once on an already-booted install with
+# `settings put global lid_behavior 1`.
+# See rro/TB711FULidOverlay and dt2w-lid/README.md.
+PRODUCT_PACKAGES += \
+    TB711FULidOverlay
+
 # VINTF vendor manifest (base; HAL fragments from PRODUCT_PACKAGES
 # services merge into it automatically as vendor_manifest.xml)
 DEVICE_MANIFEST_FILE := $(LOCAL_PATH)/manifest.xml
