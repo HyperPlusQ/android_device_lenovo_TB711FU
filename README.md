@@ -19,9 +19,9 @@
 | 内核 | 6.6.118-android15-8 GKI（boot v4 / vendor_boot v4，4K page） |
 | 原厂系统 | ZUXOS 2.5.11.118（Android 17 / SDK 37，user 构建）；Virtual A/B（super 23GiB、7 个逻辑分区）、erofs |
 
-## 当前状态（2026-12-22）
+## 当前状态（2026-12-25）
 
-**可开机运行**（当前版本 24.0-20261222；整包发布 `TB711FU-LineageOS-24.0-20261222.7z`，构建 2026-12-22 15:00:59），采用 T4 组合（原生 vendor 侧 + 本树 system 侧）：
+**可开机运行**（当前版本 24.0-20261223；整包发布 `TB711FU-LineageOS-24.0-20261223.7z`，构建 2026-12-23 21:03:00），采用 T4 组合（原生 vendor 侧 + 本树 system 侧）：
 
 - bootloader 阶段：原厂 `boot` / `init_boot` / `vendor_boot` / `dtbo` + 本树生成的 `vbmeta` / `vbmeta_system` / `vbmeta_vendor`（flags=3）
 - fastbootd 阶段：本树 `system` / `system_ext` / `product` + 原厂 `vendor` / `vendor_dlkm` / `system_dlkm` / `odm_dlkm`
@@ -53,13 +53,21 @@
 - 开启“保持数据”刷机（不 `fastboot -w`）仅在 UI/应用层验证；换系统建议格式化数据。
 - 平行视窗 / 强制横屏基于 Activity Embedding（`SplitController` + 框架补丁）：覆盖以“单 Activity 应用 + 双栏内启动同包新 Activity”为主，单 Activity 应用、WebView 内跳转、跨包跳转不覆盖（用户已接受非 100% 覆盖）；须先合入 `parallelview/frameworks-base-parallel-view.patch` 到 `frameworks/base` 再构建；修改模式后重开应用生效。
 
+## 2026-12-25 发布（20261223 包）
+
+- 整包：`release\TB711FU-LineageOS-24.0-20261223.7z` — **2,433,913,654 B**，sha256 `49993246e12154b9cb241d74c55d5ce697350b4b8cf23531a1830268ebe87e2e`（+ `.sha256`；`7zr t` 校验 OK：3 文件夹 / 25 文件 / 3,884,445,508 B）。
+- 解压目录 `release\TB711FU-LineageOS-24.0-20261223\`：`images\`（16 镜像 + `KernelSU_v3.3.1.apk`，含 `init_boot_ksu.img` / `boot_ksu.img`）、`platform-tools\`、`flash.ps1`（`PkgVersion=24.0-20261223`、`ExpectRom=24.0-20261223-UNOFFICIAL-TB711FU`、KSU 方案选择 [3b/5]、APK 留存 `/data/local/tmp/apks/`）、`一键刷入.bat`、`使用说明.txt`（18,873 B，含双击亮屏/皮套说明）、`SHA256SUMS.txt`（16 项）。
+- 自 20261222 包以来的变更：**双击亮屏（DT2W）** + **皮套合盖休眠 / 开盖亮屏**（详见下节 2026-12-23）；其余沿用 20261222 包（蓝牙修复、开机方向、AppMarket 2.6.1、身份属性、KernelSU 可选镜像）。
+- 报告：`flash\tmp\reports\release-20261223.md`（工作区）。
+- 附注：夸克网盘上传未自动完成（客户端登录凭据被独占锁定）；包需手动上传/拖入「Lineage OS for Legion Y900 11」文件夹。
+
 ## 2026-12-23（双击亮屏 + 皮套休眠；源码构建 24.0-20261223）
 
 - **双击亮屏（DT2W）**：根因 = Lineage 缺 ZUI 用户态链（`double_tap_enable` → touch HAL 写 `/proc/gesture_control`，Novatek 手势模式）；实现：`PhoneWindowManager.updateGestureWakeMode()` 在亮屏/灭屏/开机按 `Settings.System double_tap_enable`（默认 1）写 `/proc/gesture_control`（1=武装手势模式、灭屏保活，双击驱动上报 `KEY_WAKEUP` → `WAKE_REASON_WAKE_KEY` 亮屏；0=解除）；`DatabaseHelper` 新库默认 `double_tap_enable=1`；SELinux 新类型 `proc_gesture_control`（`file.te`/`genfs_contexts`/`system_server.te`/`init.te`）；设置 → 显示 → 「双击亮屏」开关。开启时灭屏触摸 IC 保持供电（原厂同），待机功耗略增。
 - **皮套模式（最简）**：静态 RRO `rro/TB711FULidOverlay/`（`config_lidControlsSleep=true`）→ 新库 `lid_behavior` 默认 1（`LID_BEHAVIOR_SLEEP`）；原生 `PhoneWindowManager`：合盖 `goToSleep(GO_TO_SLEEP_REASON_LID_SWITCH, NO_DOZE)`、开盖 `wakeUpFromLid()`；设置 → 显示 → 「皮套模式」开关（已有设置库升级后需打开一次，或 `settings put global lid_behavior 1`）。未移植 ZUI 皮套增强（键盘延迟、光感防误触、AOD 抑制、小窗/时钟等）。
 - 补丁与说明：`dt2w-lid/`（`frameworks-base-dt2w.patch`、`sepolicy-dt2w.patch`、`settings-display-dt2w-lid.patch`、`README.md`）。构建号 `LINEAGE_BUILD_DATE := 20261223`。
 - **皮套 hall 事件接入 + 状态持久化（二轮修复，12-23 晚）**：本机 hall 驱动只报 `EV_KEY 252/253`（无 `SW_LID`）→ `PhoneWindowManager.interceptKeyBeforeQueueing` 按 scanCode 调 `notifyLidSwitchChanged`；且 `adjustConfigurationLw→readLidState` 会用 `SW_LID` 把状态重置为 `LID_OPEN`（开盖唤醒被去重丢弃）→ 以 `mHallLidState` 持久化（收到 lid 通知后 `readLidState` 以其为准）。真机验证：合盖灭屏、开盖 `Waking up ... WAKE_REASON_LID` ✓；双击亮屏（`KEY_WAKEUP` → `WAKE_REASON_WAKE_KEY`）✓（2026-12-23 21:10 用户实物确认）。
-- 20261223 最终在机镜像：system `b4875905…`、system_ext `0d7b2fed…`、product `13371ad0…`、vbmeta `9b7bab31…`/`8e21bfe4…`/`e68ce9c6…`（build date Dec 23 21:03:00 CST 2026、inc 1798030980）；`ro.build.date` 由 system 的 21:03 构建给出（product 未重编为旧值 17:44——两处不一致为已知现象）。
+- 20261223 最终在机镜像：system `b4875905…`、system_ext `0d7b2fed…`、product `13371ad0…`、vbmeta `9b7bab31…`/`8e21bfe4…`/`e68ce9c6…`（build date Dec 23 21:03:00 CST 2026、inc 1798030980；product 的 build.prop 为 21:03:00 / utc 1798030980，system 自面为 20:58:43 / utc 1798030723，设备 `getprop ro.build.date` 显示以 product 为准）。
 
 ## 2026-12-22 发布（相对 2026-12-19 的变化）
 
